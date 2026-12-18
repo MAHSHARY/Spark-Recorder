@@ -111,20 +111,35 @@ public sealed partial class HomePage : Page
         CardAudioOnly.BorderBrush = cfg.AudioOnly ? ActiveBorder : IdleBorder;
     }
 
+    private static readonly SolidColorBrush StartBlueBrush = new(Color.FromArgb(255, 29, 99, 255));
+    private static readonly SolidColorBrush StopRedBrush = new(Color.FromArgb(255, 239, 68, 68));
+
     private void UpdateHeroButtonState()
     {
         var state = SparkAppHost.Instance.Orchestrator.State;
         var recording = state is RecordingState.Recording or RecordingState.Paused;
         HeroStartLabel.Text = recording ? "Stop Recording" : "Start Recording";
         HeroStartIcon.Glyph = recording ? "\uE71A" : "\uE768";
+        HeroStartBtn.Background = recording ? StopRedBrush : StartBlueBrush;
         BigRecordInnerDot.Visibility = recording ? Visibility.Collapsed : Visibility.Visible;
         BigStopInnerSquare.Visibility = recording ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async void HeroStartBtn_Click(object sender, RoutedEventArgs e)
     {
-        if (SparkAppHost.Instance.MainWindow is { } mw)
-            await mw.ToggleStartStopRecordingAsync();
+        HeroStartBtn.IsEnabled = false;
+        BigRecordCircleBtn.IsEnabled = false;
+        try
+        {
+            if (SparkAppHost.Instance.MainWindow is { } mw)
+                await mw.ToggleStartStopRecordingAsync();
+        }
+        finally
+        {
+            HeroStartBtn.IsEnabled = true;
+            BigRecordCircleBtn.IsEnabled = true;
+            UpdateHeroButtonState();
+        }
     }
 
     private async void QuickFullScreen_Click(object sender, RoutedEventArgs e)

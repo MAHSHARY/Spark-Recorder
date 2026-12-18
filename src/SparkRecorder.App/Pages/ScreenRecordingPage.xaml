@@ -15,8 +15,8 @@
                     <TextBlock Text="Live source preview, multi-display &amp; window targeting, GPU encoder bitrate tuning, webcam &amp; screenshots." Style="{StaticResource SparkSubtitleStyle}" TextWrapping="Wrap" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="Save as Defaults" Click="SavePresetBtn_Click" />
-                    <Button x:Name="RecordBtn" Content="Start Capture (F9)" Click="RecordBtn_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                    <Button Content="Save as Defaults" Click="SavePresetBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="#FF1C243D" BorderBrush="#FF2B3556" BorderThickness="1" CornerRadius="8" Foreground="White" Padding="14,8" />
+                    <Button x:Name="RecordBtn" Content="Start Capture (F9)" Click="RecordBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="#FF1D63FF" BorderThickness="0" CornerRadius="8" Foreground="White" FontWeight="SemiBold" Padding="16,8" />
                 </StackPanel>
             </Grid>
 

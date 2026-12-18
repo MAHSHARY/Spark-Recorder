@@ -42,12 +42,15 @@ public sealed partial class ScreenRecordingPage : Page
         DispatcherQueue.TryEnqueue(UpdateRecordButtonLabel);
     }
 
+    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush StartCaptureBrush = new(global::Windows.UI.Color.FromArgb(255, 29, 99, 255));
+    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush StopCaptureBrush = new(global::Windows.UI.Color.FromArgb(255, 239, 68, 68));
+
     private void UpdateRecordButtonLabel()
     {
         var st = SparkAppHost.Instance.Orchestrator.State;
-        RecordBtn.Content = (st is RecordingState.Recording or RecordingState.Paused)
-            ? "Stop Capture (F9)"
-            : "Start Capture (F9)";
+        var recording = st is RecordingState.Recording or RecordingState.Paused;
+        RecordBtn.Content = recording ? "Stop Capture (F9)" : "Start Capture (F9)";
+        RecordBtn.Background = recording ? StopCaptureBrush : StartCaptureBrush;
     }
 
     private async Task RefreshSourcePreviewAsync()
@@ -335,10 +338,19 @@ public sealed partial class ScreenRecordingPage : Page
 
     private async void RecordBtn_Click(object sender, RoutedEventArgs e)
     {
-        SparkAppHost.Instance.ActiveConfig.AudioOnly = false;
-        SyncUiToConfig();
-        if (SparkAppHost.Instance.MainWindow is { } mw)
-            await mw.ToggleStartStopRecordingAsync();
+        RecordBtn.IsEnabled = false;
+        try
+        {
+            SparkAppHost.Instance.ActiveConfig.AudioOnly = false;
+            SyncUiToConfig();
+            if (SparkAppHost.Instance.MainWindow is { } mw)
+                await mw.ToggleStartStopRecordingAsync();
+        }
+        finally
+        {
+            RecordBtn.IsEnabled = true;
+            UpdateRecordButtonLabel();
+        }
     }
 
     private ScreenshotFormat GetSelectedShotFormat() =>

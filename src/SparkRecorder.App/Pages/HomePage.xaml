@@ -16,25 +16,25 @@
                     </Grid.RowDefinitions>
 
                     <!-- Subtle Cyan-to-Violet Glowing Energy Wave Accent along bottom of stage -->
-                    <Canvas Grid.Row="0" VerticalAlignment="Bottom" Height="64" IsHitTestVisible="False" Opacity="0.72">
-                        <Path Data="M 0,48 C 160,12 310,62 470,34 C 610,10 730,52 920,26"
-                              StrokeThickness="2.5"
+                    <Canvas Grid.Row="0" VerticalAlignment="Bottom" Height="38" IsHitTestVisible="False" Opacity="0.48">
+                        <Path Data="M 0,28 C 160,4 310,36 470,18 C 610,2 730,30 920,14"
+                              StrokeThickness="2"
                               Stroke="{StaticResource SparkNeonRimGradient}" />
-                        <Path Data="M 0,56 C 190,26 360,66 540,42 C 680,24 790,54 920,38"
-                              StrokeThickness="1.2"
+                        <Path Data="M 0,34 C 190,14 360,38 540,24 C 680,12 790,32 920,22"
+                              StrokeThickness="1"
                               Opacity="0.45"
                               Stroke="{StaticResource SparkNeonRimGradient}" />
                     </Canvas>
 
                     <!-- Two-Column Studio Focal Layout -->
-                    <Grid Grid.Row="0" Padding="26,22,26,20" ColumnSpacing="28">
+                    <Grid Grid.Row="0" Padding="26,20,26,26" ColumnSpacing="28">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.25*" />
                             <ColumnDefinition Width="0.95*" />
                         </Grid.ColumnDefinitions>
 
                         <!-- Left/Center: Iconic Glowing Red Circular Record Button + Start Recording Pill -->
-                        <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18">
+                        <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16" Margin="0,0,0,10">
                             <!-- Ambient Concentric Glow + Circular Red Record Button -->
                             <Grid Width="156" Height="156" HorizontalAlignment="Center">
                                 <Ellipse Width="154" Height="154" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#3338BDF8" StrokeThickness="1.5" Fill="#141D63FF" />
@@ -240,9 +240,9 @@
                         </Grid>
                         <ProgressBar x:Name="StorageProgress" Minimum="0" Maximum="100" Value="25" Height="6" Foreground="#FF3B82F6" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="Capture Studio" Click="GoScreenSettings_Click" FontSize="12" Padding="10,5" />
-                            <Button Content="Audio Mixer" Click="GoAudioSettings_Click" FontSize="12" Padding="10,5" />
-                            <Button Content="Video Tools" Click="GoVideoTools_Click" FontSize="12" Padding="10,5" />
+                            <Button Content="Capture Studio" Click="GoScreenSettings_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="#FF1C243D" BorderBrush="#FF2B3556" BorderThickness="1" CornerRadius="7" Foreground="#FFE2E8F0" FontSize="12" Padding="10,5" />
+                            <Button Content="Audio Mixer" Click="GoAudioSettings_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="#FF1C243D" BorderBrush="#FF2B3556" BorderThickness="1" CornerRadius="7" Foreground="#FFE2E8F0" FontSize="12" Padding="10,5" />
+                            <Button Content="Video Tools" Click="GoVideoTools_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="#FF1C243D" BorderBrush="#FF2B3556" BorderThickness="1" CornerRadius="7" Foreground="#FFE2E8F0" FontSize="12" Padding="10,5" />
                         </StackPanel>
                     </StackPanel>
                 </Border>

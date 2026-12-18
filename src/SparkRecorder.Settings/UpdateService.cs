@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Reflection;
+using System.IO.Compression;
 using System.Text.Json;
 using SparkRecorder.Core.Interfaces;
 using SparkRecorder.Core.Models;
@@ -10,20 +10,32 @@ public sealed class UpdateService : IUpdateService
 {
     private readonly ILoggerService _logger;
     private readonly HttpClient _http;
+    private readonly HttpClient _downloadHttp;
 
     public string CurrentVersion { get; }
+    public bool IsPortableInstall { get; }
 
     public UpdateService(ILoggerService logger, HttpClient? httpClient = null)
     {
         _logger = logger;
         _http = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        if (!_http.DefaultRequestHeaders.UserAgent.Any())
-        {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("SparkRecorder/1.4.0");
-        }
+        _downloadHttp = httpClient ?? new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+
+        ConfigureHeaders(_http);
+        if (!ReferenceEquals(_downloadHttp, _http))
+            ConfigureHeaders(_downloadHttp);
 
         var ver = typeof(UpdateService).Assembly.GetName().Version ?? new Version(1, 4, 0);
         CurrentVersion = $"{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
+        IsPortableInstall = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.marker"));
+    }
+
+    private static void ConfigureHeaders(HttpClient client)
+    {
+        if (!client.DefaultRequestHeaders.UserAgent.Any())
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("SparkRecorder/1.4.0");
+        if (!client.DefaultRequestHeaders.Accept.Any())
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }
 
     public async Task<UpdateCheckResult> CheckForUpdatesAsync(string manifestUrl, CancellationToken ct = default)
@@ -60,6 +72,12 @@ public sealed class UpdateService : IUpdateService
             else
             {
                 using var response = await _http.GetAsync(manifestUrl, ct);
+                if (response.StatusCode == System.Net.HttpStatusCode.NotFound &&
+                    manifestUrl.Contains("api.github.com", StringComparison.OrdinalIgnoreCase))
+                {
+                    result.StatusMessage = $"You are running v{CurrentVersion} (no GitHub release published yet).";
+                    return result;
+                }
                 if (!response.IsSuccessStatusCode)
                 {
                     result.StatusMessage = $"Spark Recorder v{CurrentVersion} — update server unavailable (HTTP {(int)response.StatusCode}).";
@@ -87,16 +105,26 @@ public sealed class UpdateService : IUpdateService
                 root.TryGetProperty("assets", out var assets) &&
                 assets.ValueKind == JsonValueKind.Array)
             {
+                string? msiUrl = null;
+                string? portableZipUrl = null;
+
                 foreach (var asset in assets.EnumerateArray())
                 {
                     var name = TryGetString(asset, "name") ?? string.Empty;
                     var url = TryGetString(asset, "browser_download_url") ?? string.Empty;
-                    if (name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(url))
-                    {
-                        downloadUrl = url;
-                        break;
-                    }
+                    if (string.IsNullOrWhiteSpace(url)) continue;
+
+                    if (name.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
+                        msiUrl ??= url;
+                    else if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
+                             name.Contains("Portable", StringComparison.OrdinalIgnoreCase))
+                        portableZipUrl ??= url;
                 }
+
+                // Portable installs prefer the Portable ZIP for seamless in-place update; MSI installs use the .msi
+                downloadUrl = IsPortableInstall
+                    ? (portableZipUrl ?? msiUrl ?? string.Empty)
+                    : (msiUrl ?? portableZipUrl ?? string.Empty);
             }
 
             result.LatestVersion = latestStr;
@@ -110,7 +138,7 @@ public sealed class UpdateService : IUpdateService
                 result.IsUpdateAvailable = true;
                 result.StatusMessage = !string.IsNullOrWhiteSpace(downloadUrl)
                     ? $"Update available: v{latestStr} (click Download & Install below)"
-                    : $"Version v{latestStr} is available, but no .msi download URL was listed in the manifest.";
+                    : $"Version v{latestStr} is available, but no installer asset was attached to the release.";
             }
             else
             {
@@ -124,7 +152,7 @@ public sealed class UpdateService : IUpdateService
         catch (Exception ex)
         {
             _logger.Warn("Updates", $"Update check failed: {ex.Message}");
-            result.StatusMessage = $"Spark Recorder v{CurrentVersion} — unable to reach update feed. Configure your feed URL in Settings.";
+            result.StatusMessage = $"Spark Recorder v{CurrentVersion} — unable to reach GitHub update server.";
             return result;
         }
     }
@@ -142,24 +170,28 @@ public sealed class UpdateService : IUpdateService
         Directory.CreateDirectory(updateDir);
 
         var safeVer = string.IsNullOrWhiteSpace(targetVersion) ? "latest" : targetVersion.TrimStart('v', 'V');
-        var destPath = Path.Combine(updateDir, $"SparkRecorder-{safeVer}-x64.msi");
+        var isZip = downloadUrl.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
+                    (Uri.TryCreate(downloadUrl, UriKind.Absolute, out var checkUri) &&
+                     checkUri.AbsolutePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+        var fileName = isZip ? $"SparkRecorder-{safeVer}-Portable-win-x64.zip" : $"SparkRecorder-{safeVer}-x64.msi";
+        var destPath = Path.Combine(updateDir, fileName);
 
         // Local file copy (file:// or direct path)
         if (File.Exists(downloadUrl) || (Uri.TryCreate(downloadUrl, UriKind.Absolute, out var fileUri) && fileUri.IsFile))
         {
             var src = File.Exists(downloadUrl) ? downloadUrl : new Uri(downloadUrl).LocalPath;
             if (!File.Exists(src))
-                throw new FileNotFoundException("Update MSI file not found.", src);
+                throw new FileNotFoundException("Update package file not found.", src);
 
             await using var inStream = File.OpenRead(src);
             await using var outStream = File.Create(destPath);
             await CopyWithProgressAsync(inStream, outStream, inStream.Length, progress, ct);
-            _logger.Info("Updates", $"Staged local MSI update to {destPath}");
+            _logger.Info("Updates", $"Staged local update package to {destPath}");
             return destPath;
         }
 
-        // Remote HTTP/HTTPS streaming download with live progress
-        using var response = await _http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+        // Remote HTTP/HTTPS streaming download with long timeout & live progress
+        using var response = await _downloadHttp.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct);
         response.EnsureSuccessStatusCode();
 
         var totalBytes = response.Content.Headers.ContentLength ?? -1L;
@@ -167,40 +199,117 @@ public sealed class UpdateService : IUpdateService
         await using var destStream = File.Create(destPath);
         await CopyWithProgressAsync(netStream, destStream, totalBytes, progress, ct);
 
-        _logger.Info("Updates", $"Downloaded update installer ({new FileInfo(destPath).Length} bytes) -> {destPath}");
+        _logger.Info("Updates", $"Downloaded update package ({new FileInfo(destPath).Length} bytes) -> {destPath}");
         return destPath;
     }
 
-    public bool LaunchMsiInstaller(string msiPath, out string? errorMessage)
+    public bool LaunchMsiInstaller(string packagePath, out string? errorMessage)
     {
         errorMessage = null;
-        if (string.IsNullOrWhiteSpace(msiPath) || !File.Exists(msiPath))
+        if (string.IsNullOrWhiteSpace(packagePath) || !File.Exists(packagePath))
         {
-            errorMessage = "Installer file does not exist.";
+            errorMessage = "Update package file does not exist.";
             return false;
         }
 
-        if (!msiPath.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
+        if (packagePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
         {
-            errorMessage = "Selected update file must be a Windows Installer (.msi) package.";
+            return LaunchPortableZipUpdater(packagePath, out errorMessage);
+        }
+
+        if (!packagePath.EndsWith(".msi", StringComparison.OrdinalIgnoreCase))
+        {
+            errorMessage = "Selected update file must be a Windows Installer (.msi) or Portable (.zip) package.";
             return false;
         }
 
         try
         {
+            // Run msiexec silently with progress UI, then relaunch Spark Recorder after upgrade completes
+            var appExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Spark Recorder", "SparkRecorder.exe");
+            var script = $$"""
+                $pidToWait = {{Environment.ProcessId}}
+                while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 250 }
+                $p = Start-Process -FilePath "msiexec.exe" -ArgumentList '/i "{{packagePath.Replace("'", "''")}}" /qb! REBOOT=ReallySuppress' -Wait -PassThru
+                if ($p.ExitCode -eq 0 -and (Test-Path "{{appExe.Replace("'", "''")}}")) {
+                    Start-Process -FilePath "{{appExe.Replace("'", "''")}}"
+                }
+                """;
+            var scriptPath = Path.Combine(Path.GetTempPath(), "SparkRecorderUpdate", "apply_msi_update.ps1");
+            File.WriteAllText(scriptPath, script);
+
             Process.Start(new ProcessStartInfo
             {
-                FileName = "msiexec.exe",
-                Arguments = $"/i \"{msiPath}\" /qb!",
-                UseShellExecute = true
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true
             });
-            _logger.Info("Updates", $"Launched MSI installer upgrade: {msiPath}");
+
+            _logger.Info("Updates", $"Launched in-app MSI upgrade script for: {packagePath}");
             return true;
         }
         catch (Exception ex)
         {
             errorMessage = ex.Message;
             _logger.Error("Updates", "Failed to launch MSI installer.", ex);
+            return false;
+        }
+    }
+
+    private bool LaunchPortableZipUpdater(string zipPath, out string? errorMessage)
+    {
+        errorMessage = null;
+        try
+        {
+            var updateRoot = Path.Combine(Path.GetTempPath(), "SparkRecorderUpdate");
+            var extractDir = Path.Combine(updateRoot, "extracted");
+            if (Directory.Exists(extractDir))
+                Directory.Delete(extractDir, recursive: true);
+            Directory.CreateDirectory(extractDir);
+
+            ZipFile.ExtractToDirectory(zipPath, extractDir, overwriteFiles: true);
+
+            // Handle ZIPs that wrap everything in a single top-level folder
+            var sourceDir = extractDir;
+            var entries = Directory.GetFileSystemEntries(extractDir);
+            if (entries.Length == 1 && Directory.Exists(entries[0]))
+                sourceDir = entries[0];
+
+            var targetDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var targetExe = Path.Combine(targetDir, "SparkRecorder.exe");
+            var script = $$"""
+                $pidToWait = {{Environment.ProcessId}}
+                while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 250 }
+                Start-Sleep -Milliseconds 300
+                $src = "{{sourceDir.Replace("'", "''")}}"
+                $dst = "{{targetDir.Replace("'", "''")}}"
+                Get-ChildItem -Path $src -Force | Where-Object { $_.Name -ne "Data" } | ForEach-Object {
+                    Copy-Item -Path $_.FullName -Destination $dst -Recurse -Force
+                }
+                $exe = "{{targetExe.Replace("'", "''")}}"
+                if (Test-Path $exe) {
+                    Start-Process -FilePath $exe
+                }
+                """;
+            var scriptPath = Path.Combine(updateRoot, "apply_portable_update.ps1");
+            File.WriteAllText(scriptPath, script);
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            });
+
+            _logger.Info("Updates", $"Launched in-app Portable update script for: {zipPath}");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            _logger.Error("Updates", "Failed to apply portable update.", ex);
             return false;
         }
     }

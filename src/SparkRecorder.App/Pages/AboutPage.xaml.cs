@@ -80,17 +80,17 @@ public sealed partial class AboutPage : Page
                 UpdateStatusText.Text = $"Downloading Spark Recorder v{update.LatestVersion}... {pct:0}%";
             });
 
-            var msiPath = await host.UpdateService.DownloadUpdateAsync(update.DownloadUrl, update.LatestVersion, progress);
-            UpdateStatusText.Text = "Launching Windows Installer to update Spark Recorder...";
+            var packagePath = await host.UpdateService.DownloadUpdateAsync(update.DownloadUrl, update.LatestVersion, progress);
+            UpdateStatusText.Text = "Applying update and restarting Spark Recorder...";
 
-            if (host.UpdateService.LaunchMsiInstaller(msiPath, out var err))
+            if (host.UpdateService.LaunchMsiInstaller(packagePath, out var err))
             {
                 await Task.Delay(350);
                 host.MainWindow?.ExitApplication();
             }
             else
             {
-                UpdateStatusText.Text = $"Could not start installer: {err}";
+                UpdateStatusText.Text = $"Could not apply update: {err}";
             }
         }
         catch (Exception ex)

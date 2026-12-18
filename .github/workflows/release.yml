@@ -1,0 +1,65 @@
+name: Build & Publish Spark Recorder Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 1.4.0)'
+        required: true
+        default: '1.4.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $v = "${{ inputs.version }}"
+          } else {
+            $v = "${{ github.ref_name }}".TrimStart('v', 'V')
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "tag=v$v" >> $env:GITHUB_OUTPUT
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install WiX Toolset v5
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+
+      - name: Install FFmpeg
+        shell: pwsh
+        run: winget install --id Gyan.FFmpeg.Essentials -e --accept-source-agreements --accept-package-agreements --silent
+
+      - name: Build Windows MSI Installer
+        shell: pwsh
+        run: .\installer\build-msi.ps1 -Configuration Release -Version "${{ steps.ver.outputs.version }}"
+
+      - name: Build Portable ZIP
+        shell: pwsh
+        run: .\installer\build-portable.ps1 -Configuration Release -Version "${{ steps.ver.outputs.version }}"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Spark Recorder ${{ steps.ver.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/SparkRecorder-${{ steps.ver.outputs.version }}-x64.msi
+            dist/SparkRecorder-${{ steps.ver.outputs.version }}-Portable-win-x64.zip
