@@ -72,11 +72,12 @@ public sealed class UpdateService : IUpdateService
             else
             {
                 using var response = await _http.GetAsync(manifestUrl, ct);
-                if (response.StatusCode == System.Net.HttpStatusCode.NotFound &&
-                    manifestUrl.Contains("api.github.com", StringComparison.OrdinalIgnoreCase))
+                if ((response.StatusCode == System.Net.HttpStatusCode.Forbidden ||
+                     response.StatusCode == System.Net.HttpStatusCode.TooManyRequests ||
+                     response.StatusCode == System.Net.HttpStatusCode.NotFound) &&
+                    manifestUrl.Contains("api.github.com/repos/", StringComparison.OrdinalIgnoreCase))
                 {
-                    result.StatusMessage = $"You are running v{CurrentVersion} (no GitHub release published yet).";
-                    return result;
+                    return await CheckGitHubReleasesRedirectAsync(manifestUrl, result, ct);
                 }
                 if (!response.IsSuccessStatusCode)
                 {
@@ -334,6 +335,85 @@ public sealed class UpdateService : IUpdateService
             }
         }
         progress?.Report(100);
+    }
+
+    private async Task<UpdateCheckResult> CheckGitHubReleasesRedirectAsync(
+        string apiUrl,
+        UpdateCheckResult result,
+        CancellationToken ct)
+    {
+        try
+        {
+            // Extract "owner/repo" from https://api.github.com/repos/{owner}/{repo}/releases/latest
+            var marker = "api.github.com/repos/";
+            var idx = apiUrl.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (idx < 0)
+            {
+                result.StatusMessage = $"You are running the latest version (v{CurrentVersion}).";
+                return result;
+            }
+
+            var tail = apiUrl[(idx + marker.Length)..].Trim('/');
+            var parts = tail.Split('/');
+            if (parts.Length < 2)
+            {
+                result.StatusMessage = $"You are running the latest version (v{CurrentVersion}).";
+                return result;
+            }
+
+            var owner = parts[0];
+            var repo = parts[1];
+            var webLatestUrl = $"https://github.com/{owner}/{repo}/releases/latest";
+
+            using var handler = new HttpClientHandler { AllowAutoRedirect = false };
+            using var webClient = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
+            ConfigureHeaders(webClient);
+
+            using var headResp = await webClient.GetAsync(webLatestUrl, HttpCompletionOption.ResponseHeadersRead, ct);
+            var location = headResp.Headers.Location?.ToString() ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(location) || !location.Contains("/releases/tag/", StringComparison.OrdinalIgnoreCase))
+            {
+                result.IsUpdateAvailable = false;
+                result.LatestVersion = CurrentVersion;
+                result.StatusMessage = $"You are running the latest version (v{CurrentVersion}).";
+                _logger.Info("Updates", $"GitHub redirect check: no newer release yet ({webLatestUrl}).");
+                return result;
+            }
+
+            var tagIdx = location.LastIndexOf("/releases/tag/", StringComparison.OrdinalIgnoreCase);
+            var rawTag = location[(tagIdx + "/releases/tag/".Length)..].Trim('/');
+            var latestStr = rawTag.TrimStart('v', 'V');
+            result.LatestVersion = latestStr;
+
+            var assetFile = IsPortableInstall
+                ? $"SparkRecorder-{latestStr}-Portable-win-x64.zip"
+                : $"SparkRecorder-{latestStr}-x64.msi";
+            var downloadUrl = $"https://github.com/{owner}/{repo}/releases/download/{rawTag}/{assetFile}";
+            result.DownloadUrl = downloadUrl;
+
+            if (Version.TryParse(NormalizeVersion(CurrentVersion), out var currentVer) &&
+                Version.TryParse(NormalizeVersion(latestStr), out var latestVer) &&
+                latestVer > currentVer)
+            {
+                result.IsUpdateAvailable = true;
+                result.StatusMessage = $"Update available: v{latestStr} (click Download & Install below)";
+            }
+            else
+            {
+                result.IsUpdateAvailable = false;
+                result.StatusMessage = $"You are running the latest version (v{CurrentVersion}).";
+            }
+
+            _logger.Info("Updates", result.StatusMessage);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.Warn("Updates", $"GitHub redirect fallback failed: {ex.Message}");
+            result.StatusMessage = $"Spark Recorder v{CurrentVersion} — unable to reach GitHub update server.";
+            return result;
+        }
     }
 
     private static string? TryGetString(JsonElement el, string propName) =>
