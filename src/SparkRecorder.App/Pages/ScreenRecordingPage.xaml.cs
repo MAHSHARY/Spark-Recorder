@@ -1,16 +1,25 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Navigation;
 using SparkRecorder.App.Services;
 using SparkRecorder.Core.Models;
+using SparkRecorder.Core.Services;
 using Windows.Storage.Streams;
+using Windows.UI;
 
 namespace SparkRecorder.App.Pages;
 
 public sealed partial class ScreenRecordingPage : Page
 {
+    public sealed record RecentItemVm(string Id, string Name, string FilePath, string Subtitle, string SizeText);
+
+    private static readonly SolidColorBrush ActiveCardBorder = new(Color.FromArgb(255, 59, 130, 246));
+    private static readonly SolidColorBrush IdleCardBorder = new(Color.FromArgb(255, 43, 53, 86));
+
     private bool _loading;
     private IReadOnlyList<DisplayInfo> _displays = [];
     private IReadOnlyList<WindowInfo> _windows = [];
@@ -26,7 +35,9 @@ public sealed partial class ScreenRecordingPage : Page
     {
         base.OnNavigatedTo(e);
         SparkAppHost.Instance.Orchestrator.StateChanged += OnOrchestratorStateChanged;
+        SparkAppHost.Instance.Orchestrator.RecordingCompleted += OnRecordingCompleted;
         await LoadPageAsync();
+        await RefreshDashboardSummaryAsync();
         UpdateRecordButtonLabel();
         _ = RefreshSourcePreviewAsync();
     }
@@ -35,6 +46,7 @@ public sealed partial class ScreenRecordingPage : Page
     {
         base.OnNavigatedFrom(e);
         SparkAppHost.Instance.Orchestrator.StateChanged -= OnOrchestratorStateChanged;
+        SparkAppHost.Instance.Orchestrator.RecordingCompleted -= OnRecordingCompleted;
     }
 
     private void OnOrchestratorStateChanged(object? sender, RecordingState state)
@@ -42,15 +54,79 @@ public sealed partial class ScreenRecordingPage : Page
         DispatcherQueue.TryEnqueue(UpdateRecordButtonLabel);
     }
 
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush StartCaptureBrush = new(global::Windows.UI.Color.FromArgb(255, 29, 99, 255));
-    private static readonly Microsoft.UI.Xaml.Media.SolidColorBrush StopCaptureBrush = new(global::Windows.UI.Color.FromArgb(255, 239, 68, 68));
+    private void OnRecordingCompleted(object? sender, RecordingRecord record)
+    {
+        DispatcherQueue.TryEnqueue(() => _ = RefreshDashboardSummaryAsync());
+    }
+
+    private static readonly SolidColorBrush StartCaptureBrush = new(Color.FromArgb(255, 29, 99, 255));
+    private static readonly SolidColorBrush StopCaptureBrush = new(Color.FromArgb(255, 239, 68, 68));
 
     private void UpdateRecordButtonLabel()
     {
         var st = SparkAppHost.Instance.Orchestrator.State;
         var recording = st is RecordingState.Recording or RecordingState.Paused;
-        RecordBtn.Content = recording ? "Stop Capture (F9)" : "Start Capture (F9)";
+        HeroStartLabel.Text = recording ? "Stop Recording" : "Start Recording";
+        HeroStartIcon.Glyph = recording ? "\uE71A" : "\uE768";
         RecordBtn.Background = recording ? StopCaptureBrush : StartCaptureBrush;
+        BigRecordInnerDot.Visibility = recording ? Visibility.Collapsed : Visibility.Visible;
+        BigStopInnerSquare.Visibility = recording ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async Task RefreshDashboardSummaryAsync()
+    {
+        var host = SparkAppHost.Instance;
+        var cfg = host.ActiveConfig;
+
+        var resLabel = cfg.ResolutionPreset switch
+        {
+            VideoResolutionPreset.P480 => "480p",
+            VideoResolutionPreset.P720 => "720p",
+            VideoResolutionPreset.P1080 => "1080p",
+            VideoResolutionPreset.P1440 => "1440p",
+            VideoResolutionPreset.Uhd4K => "4K",
+            _ => "Original"
+        };
+        FooterVideoQualityText.Text = $"{resLabel} · {cfg.Fps} FPS";
+
+        var audioSummary = cfg.AudioMode switch
+        {
+            AudioCaptureMode.SystemAndMicrophone => "System + Mic",
+            AudioCaptureMode.SystemAudio => "System Audio",
+            AudioCaptureMode.Microphone => "Microphone",
+            _ => "Video Only"
+        };
+        var modeSummary = cfg.AudioOnly ? "Audio Only" : cfg.Mode.ToString();
+        ActiveModeText.Text = $"{modeSummary} • {audioSummary} • Press F9";
+
+        AreaSubtitle.Text = cfg.CustomRegion.IsValid ? $"{cfg.CustomRegion.Width}×{cfg.CustomRegion.Height} region" : "Drag resizable region";
+        WebcamCardStatus.Text = cfg.Webcam.Enabled ? "Overlay: Active" : "Overlay: Off";
+
+        CardFullScreen.BorderBrush = (!cfg.AudioOnly && cfg.Mode == RecordingMode.FullScreen) ? ActiveCardBorder : IdleCardBorder;
+        CardSelectArea.BorderBrush = (!cfg.AudioOnly && cfg.Mode is RecordingMode.SelectArea or RecordingMode.CustomRegion) ? ActiveCardBorder : IdleCardBorder;
+        CardWebcam.BorderBrush = cfg.Webcam.Enabled ? ActiveCardBorder : IdleCardBorder;
+        CardAudioOnly.BorderBrush = cfg.AudioOnly ? ActiveCardBorder : IdleCardBorder;
+
+        var stats = await host.Repository.GetStatsAsync();
+        StatCountText.Text = stats.TotalRecordings.ToString();
+        StatDurationText.Text = SparkFormatters.FormatDuration(stats.TotalDuration);
+        StatSizeText.Text = SparkFormatters.FormatFileSize(stats.TotalSizeBytes);
+
+        var outDir = host.SettingsService.Current.OutputDirectory;
+        var storage = await Task.Run(() => host.Repository.GetStorageInfo(outDir));
+        StorageProgress.Value = storage.UsedPercentage;
+        StorageFreeText.Text = $"Free Space: {SparkFormatters.FormatFileSize(storage.FreeBytes)}";
+
+        var recent = await host.Repository.QueryAsync(null, RecordingSortField.DateDescending);
+        var top = recent.Take(5).Select(r => new RecentItemVm(
+            r.Id,
+            r.Name,
+            r.FilePath,
+            $"{r.ResolutionText} • {SparkFormatters.FormatDuration(r.Duration)} • {r.Format} • {r.CreatedAtUtc.ToLocalTime():g}",
+            SparkFormatters.FormatFileSize(r.FileSizeBytes))).ToList();
+
+        RecentList.ItemsSource = top;
+        EmptyRecentText.Visibility = top.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async Task RefreshSourcePreviewAsync()
@@ -240,8 +316,8 @@ public sealed partial class ScreenRecordingPage : Page
             ? Visibility.Visible : Visibility.Collapsed;
 
         _ = RefreshSourcePreviewAsync();
+        _ = RefreshDashboardSummaryAsync();
     }
-
     private void BitrateSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
     {
         if (_loading) return;
@@ -339,9 +415,9 @@ public sealed partial class ScreenRecordingPage : Page
     private async void RecordBtn_Click(object sender, RoutedEventArgs e)
     {
         RecordBtn.IsEnabled = false;
+        BigRecordCircleBtn.IsEnabled = false;
         try
         {
-            SparkAppHost.Instance.ActiveConfig.AudioOnly = false;
             SyncUiToConfig();
             if (SparkAppHost.Instance.MainWindow is { } mw)
                 await mw.ToggleStartStopRecordingAsync();
@@ -349,9 +425,104 @@ public sealed partial class ScreenRecordingPage : Page
         finally
         {
             RecordBtn.IsEnabled = true;
+            BigRecordCircleBtn.IsEnabled = true;
             UpdateRecordButtonLabel();
         }
     }
+
+    private async void QuickFullScreen_Click(object sender, RoutedEventArgs e)
+    {
+        var cfg = SparkAppHost.Instance.ActiveConfig;
+        cfg.AudioOnly = false;
+        cfg.Mode = RecordingMode.FullScreen;
+        _loading = true;
+        SelectByTag(ModeCombo, RecordingMode.FullScreen.ToString());
+        CustomRegionPanel.Visibility = Visibility.Collapsed;
+        _loading = false;
+        await RefreshDashboardSummaryAsync();
+        _ = RefreshSourcePreviewAsync();
+    }
+
+    private async void QuickArea_Click(object sender, RoutedEventArgs e)
+    {
+        if (SparkAppHost.Instance.MainWindow is not { } mw) return;
+        var rect = await mw.PickScreenRegionAsync(SparkAppHost.Instance.ActiveConfig.CustomRegion);
+        if (rect is null) return;
+        var cfg = SparkAppHost.Instance.ActiveConfig;
+        cfg.AudioOnly = false;
+        cfg.Mode = RecordingMode.SelectArea;
+        cfg.CustomRegion = rect.Value;
+        _loading = true;
+        SelectByTag(ModeCombo, RecordingMode.SelectArea.ToString());
+        RegionXBox.Value = rect.Value.X;
+        RegionYBox.Value = rect.Value.Y;
+        RegionWBox.Value = rect.Value.Width;
+        RegionHBox.Value = rect.Value.Height;
+        RegionSummaryText.Text = $"Region: {rect.Value}";
+        CustomRegionPanel.Visibility = Visibility.Visible;
+        _loading = false;
+        await RefreshDashboardSummaryAsync();
+        _ = RefreshSourcePreviewAsync();
+    }
+
+    private async void QuickWebcam_Click(object sender, RoutedEventArgs e)
+    {
+        var wc = SparkAppHost.Instance.ActiveConfig.Webcam;
+        wc.Enabled = !wc.Enabled;
+        _loading = true;
+        WebcamToggle.IsOn = wc.Enabled;
+        _loading = false;
+        if (SparkAppHost.Instance.MainWindow is { } mw)
+            await mw.EnsureWebcamOverlayAsync(wc.Enabled);
+        await RefreshDashboardSummaryAsync();
+    }
+
+    private async void QuickAudio_Click(object sender, RoutedEventArgs e)
+    {
+        var cfg = SparkAppHost.Instance.ActiveConfig;
+        cfg.AudioOnly = !cfg.AudioOnly;
+        if (cfg.AudioOnly && cfg.AudioMode == AudioCaptureMode.None)
+            cfg.AudioMode = AudioCaptureMode.SystemAndMicrophone;
+        await RefreshDashboardSummaryAsync();
+    }
+
+    private async void QuickRes_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && item.Tag is string tag && Enum.TryParse<VideoResolutionPreset>(tag, out var res))
+        {
+            SparkAppHost.Instance.ActiveConfig.ResolutionPreset = res;
+            _loading = true;
+            SelectByTag(ResolutionCombo, res.ToString());
+            _loading = false;
+            await RefreshDashboardSummaryAsync();
+            _ = RefreshSourcePreviewAsync();
+        }
+    }
+
+    private async void QuickFps_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuFlyoutItem item && item.Tag is string tag && int.TryParse(tag, out var fps))
+        {
+            SparkAppHost.Instance.ActiveConfig.Fps = fps;
+            _loading = true;
+            SelectByTag(FpsCombo, fps.ToString());
+            _loading = false;
+            await RefreshDashboardSummaryAsync();
+        }
+    }
+
+    private void OpenOutputFolder_Click(object sender, RoutedEventArgs e) =>
+        WindowInterop.RevealInExplorer(SparkAppHost.Instance.SettingsService.Current.OutputDirectory);
+
+    private void RecentList_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (RecentList.SelectedItem is RecentItemVm vm)
+            WindowInterop.OpenFileWithDefaultApp(vm.FilePath);
+    }
+
+    private void GoAudioSettings_Click(object sender, RoutedEventArgs e) => SparkAppHost.Instance.RequestNavigation("audio");
+    private void GoVideoTools_Click(object sender, RoutedEventArgs e) => SparkAppHost.Instance.RequestNavigation("tools");
+    private void GoHistory_Click(object sender, RoutedEventArgs e) => SparkAppHost.Instance.RequestNavigation("history");
 
     private ScreenshotFormat GetSelectedShotFormat() =>
         GetSelectedTag(ScreenshotFormatCombo) is string s && Enum.TryParse<ScreenshotFormat>(s, out var f) ? f : ScreenshotFormat.Png;
