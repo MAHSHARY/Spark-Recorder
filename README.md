@@ -99,23 +99,23 @@ dotnet test tests\SparkRecorder.Tests\SparkRecorder.Tests.csproj -c Debug -p:Pla
 
 ---
 
-## Creating Production Installers (v1.4.0)
+## Creating Production Installers (v1.5.0)
 
 ### 1. Build Windows MSI Installer (Recommended – x64 + Bundled FFmpeg)
 Requires WiX Toolset v5 (`dotnet tool install --global wix`):
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\build-msi.ps1 -Configuration Release -Version 1.4.0
+powershell -ExecutionPolicy Bypass -File .\installer\build-msi.ps1 -Configuration Release -Version 1.5.0
 ```
 Output:
-- `dist\SparkRecorder-1.4.0-x64.msi` (installs to `C:\Program Files\Spark Recorder`, creates Start Menu & Desktop shortcuts, registers native Windows Apps & Features uninstaller, supports seamless Major Upgrades)
+- `dist\SparkRecorder-1.5.0-x64.msi` (installs to `C:\Program Files\Spark Recorder`, creates Start Menu & Desktop shortcuts, registers native Windows Apps & Features uninstaller, supports seamless Major Upgrades)
 
 ### 2. Build Portable Version (Self-Contained win-x64 + Bundled FFmpeg)
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\build-portable.ps1 -Configuration Release -Version 1.4.0
+powershell -ExecutionPolicy Bypass -File .\installer\build-portable.ps1 -Configuration Release -Version 1.5.0
 ```
 Output:
 - `dist\SparkRecorder-Portable-win-x64\SparkRecorder.exe` (includes `portable.marker` so settings & DB stay in `.\Data\`)
-- `dist\SparkRecorder-1.4.0-Portable-win-x64.zip`
+- `dist\SparkRecorder-1.5.0-Portable-win-x64.zip`
 
 ### 3. Uninstall Spark Recorder
 Uninstall directly from **Windows Settings → Apps → Installed apps → Spark Recorder**, or via script:

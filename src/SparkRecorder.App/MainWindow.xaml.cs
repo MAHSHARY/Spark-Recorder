@@ -162,7 +162,7 @@ public sealed partial class MainWindow : Window
     {
         var pageType = tag switch
         {
-            "screen" => typeof(ScreenRecordingPage),
+            "home" or "screen" => typeof(ScreenRecordingPage),
             "audio" => typeof(AudioRecordingPage),
             "history" => typeof(RecordingHistoryPage),
             "tools" => typeof(VideoToolsPage),
