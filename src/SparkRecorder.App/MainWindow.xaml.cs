@@ -56,7 +56,7 @@ public sealed partial class MainWindow : Window
         host.StatusToastRequested += (title, msg) => DispatcherQueue.TryEnqueue(() => ShowToast(title, msg));
 
         NavView.SelectedItem = NavView.MenuItems[0];
-        ContentFrame.Navigate(typeof(HomePage));
+        ContentFrame.Navigate(typeof(ScreenRecordingPage));
 
         _ = RefreshTopBarGpuStatusAsync();
     }
@@ -168,7 +168,7 @@ public sealed partial class MainWindow : Window
             "tools" => typeof(VideoToolsPage),
             "settings" => typeof(SettingsPage),
             "about" => typeof(AboutPage),
-            _ => typeof(HomePage)
+            _ => typeof(ScreenRecordingPage)
         };
 
         if (ContentFrame.CurrentSourcePageType != pageType)

@@ -100,11 +100,6 @@
             SelectionChanged="NavView_SelectionChanged">
 
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="Home" Tag="home">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE80F;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
                 <NavigationViewItem Content="Screen Recording" Tag="screen">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7F4;" />
