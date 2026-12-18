@@ -1,0 +1,91 @@
+<Window
+    x:Class="SparkRecorder.App.Windows.AnnotationOverlayWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Spark Screen Annotation">
+    <!-- Compact Icon-Based Dark-Glass Annotation Toolbar (Win32 rounded region, ZERO outer box, ZERO pink!) -->
+    <Border
+        x:Name="ToolbarPill"
+        CornerRadius="12"
+        BorderThickness="1.6"
+        Background="#FF0E1528"
+        Padding="10,0"
+        PreviewKeyDown="ToolbarPill_KeyDown"
+        PointerPressed="ToolbarPill_PointerPressed"
+        PointerMoved="ToolbarPill_PointerMoved"
+        PointerReleased="ToolbarPill_PointerReleased">
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#FF38BDF8" Offset="0.0" />
+                <GradientStop Color="#FF2563EB" Offset="1.0" />
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+
+        <Grid ColumnSpacing="8" VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                <Button x:Name="CursorBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="None" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Cursor (Pass-through)">
+                    <FontIcon Glyph="&#xE8B0;" FontSize="14" Foreground="White" />
+                </Button>
+                <Button x:Name="PenBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="Pen" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1D63FF" BorderBrush="#FF38BDF8" BorderThickness="1.2" ToolTipService.ToolTip="Pen">
+                    <FontIcon Glyph="&#xEE56;" FontSize="14" Foreground="White" />
+                </Button>
+                <Button x:Name="HighlightBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="Highlighter" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Highlighter">
+                    <FontIcon Glyph="&#xE7E6;" FontSize="14" Foreground="#FFFACC15" />
+                </Button>
+                <Button x:Name="ArrowBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="Arrow" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Arrow">
+                    <FontIcon Glyph="&#xE72A;" FontSize="14" Foreground="White" />
+                </Button>
+                <Button x:Name="RectBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="Rectangle" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Rectangle">
+                    <FontIcon Glyph="&#xE739;" FontSize="14" Foreground="White" />
+                </Button>
+                <Button x:Name="CircleBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="Circle" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Circle / Ellipse">
+                    <FontIcon Glyph="&#xEA3A;" FontSize="14" Foreground="White" />
+                </Button>
+                <Button x:Name="TextBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="Text" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Text Note">
+                    <FontIcon Glyph="&#xE8D2;" FontSize="14" Foreground="White" />
+                </Button>
+                <Button x:Name="LaserBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="LaserPointer" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Laser Pointer">
+                    <FontIcon Glyph="&#xE945;" FontSize="14" Foreground="#FFFF3B47" />
+                </Button>
+                <Button x:Name="EraserBtn" Click="ToolBtn_Click" Style="{StaticResource SparkCleanButtonStyle}" Tag="Eraser" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Eraser">
+                    <FontIcon Glyph="&#xE75C;" FontSize="14" Foreground="White" />
+                </Button>
+
+                <TextBox x:Name="InlineTextBox" PlaceholderText="Note text..." Width="100" Height="30" FontSize="12" VerticalAlignment="Center" Visibility="Collapsed" TextChanged="InlineTextBox_TextChanged" />
+
+                <Border Width="1" Height="22" Background="#FF2B3556" Margin="3,0" />
+
+                <!-- Color Swatches -->
+                <Button x:Name="SwatchRed" Style="{StaticResource SparkCleanButtonStyle}" Width="22" Height="22" CornerRadius="11" Padding="0" Background="#FFEF4444" BorderBrush="White" BorderThickness="1.5" Click="ColorSwatch_Click" Tag="#EF4444" ToolTipService.ToolTip="Red" />
+                <Button x:Name="SwatchBlue" Style="{StaticResource SparkCleanButtonStyle}" Width="22" Height="22" CornerRadius="11" Padding="0" Background="#FF38BDF8" BorderBrush="Transparent" BorderThickness="1.5" Click="ColorSwatch_Click" Tag="#38BDF8" ToolTipService.ToolTip="Electric Blue" />
+                <Button x:Name="SwatchGreen" Style="{StaticResource SparkCleanButtonStyle}" Width="22" Height="22" CornerRadius="11" Padding="0" Background="#FF10B981" BorderBrush="Transparent" BorderThickness="1.5" Click="ColorSwatch_Click" Tag="#10B981" ToolTipService.ToolTip="Green" />
+                <Button x:Name="SwatchYellow" Style="{StaticResource SparkCleanButtonStyle}" Width="22" Height="22" CornerRadius="11" Padding="0" Background="#FFFACC15" BorderBrush="Transparent" BorderThickness="1.5" Click="ColorSwatch_Click" Tag="#FACC15" ToolTipService.ToolTip="Yellow" />
+                <Button x:Name="SwatchWhite" Style="{StaticResource SparkCleanButtonStyle}" Width="22" Height="22" CornerRadius="11" Padding="0" Background="#FFFFFFFF" BorderBrush="Transparent" BorderThickness="1.5" Click="ColorSwatch_Click" Tag="#FFFFFF" ToolTipService.ToolTip="White" />
+
+                <Slider x:Name="StrokeSlider" Minimum="2" Maximum="14" Value="4" Width="62" VerticalAlignment="Center" Margin="4,0" ValueChanged="StrokeSlider_ValueChanged" ToolTipService.ToolTip="Stroke Thickness" />
+
+                <Border Width="1" Height="22" Background="#FF2B3556" Margin="2,0" />
+
+                <Button Click="Undo_Click" Style="{StaticResource SparkCleanButtonStyle}" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Undo">
+                    <FontIcon Glyph="&#xE7A7;" FontSize="13" Foreground="White" />
+                </Button>
+                <Button Click="Clear_Click" Style="{StaticResource SparkCleanButtonStyle}" Width="34" Height="34" Padding="0" CornerRadius="7" Background="#FF1B233D" BorderBrush="#FF334155" BorderThickness="1" ToolTipService.ToolTip="Clear All">
+                    <FontIcon Glyph="&#xE74D;" FontSize="13" Foreground="White" />
+                </Button>
+            </StackPanel>
+
+            <!-- Always-Visible Pinned Crimson Close Button -->
+            <Button Grid.Column="1" Click="Close_Click" Style="{StaticResource SparkCleanButtonStyle}" Height="34" Padding="12,0" CornerRadius="7" Background="#FFEF4444" BorderThickness="0" Foreground="White" ToolTipService.ToolTip="Close Annotation (Esc)">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE711;" FontSize="11" />
+                    <TextBlock Text="Close" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Border>
+</Window>

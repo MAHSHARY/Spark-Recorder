@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>SparkRecorder.App</RootNamespace>
+    <AssemblyName>SparkRecorder</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\SparkRecorder.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishReadyToRun>false</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250205002" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1742" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
+    <PackageReference Include="System.Drawing.Common" Version="8.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SparkRecorder.Core\SparkRecorder.Core.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Settings\SparkRecorder.Settings.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Storage\SparkRecorder.Storage.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Capture\SparkRecorder.Capture.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Audio\SparkRecorder.Audio.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Encoder\SparkRecorder.Encoder.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Screenshots\SparkRecorder.Screenshots.csproj" />
+    <ProjectReference Include="..\SparkRecorder.VideoTools\SparkRecorder.VideoTools.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

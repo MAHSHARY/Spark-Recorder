@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>SparkRecorder.Screenshots</RootNamespace>
+    <AssemblyName>SparkRecorder.Screenshots</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Drawing.Common" Version="8.0.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SparkRecorder.Core\SparkRecorder.Core.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Capture\SparkRecorder.Capture.csproj" />
+  </ItemGroup>
+</Project>

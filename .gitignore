@@ -1,0 +1,21 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.log
+TestResults/
+
+# Build & Distribution Outputs (upload MSI/ZIP as GitHub Release assets)
+dist/
+*.msi
+*.wixpdb
+*.pfx
+*.cer
+
+# Local OS & Temp
+Thumbs.db
+Desktop.ini
+.DS_Store

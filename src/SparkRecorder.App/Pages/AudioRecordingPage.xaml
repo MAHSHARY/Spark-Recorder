@@ -1,0 +1,108 @@
+<Page
+    x:Class="SparkRecorder.App.Pages.AudioRecordingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="20">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Audio Recording" Style="{StaticResource SparkPageTitleStyle}" />
+                    <TextBlock Text="WASAPI low-latency system loopback, microphone capture, monitoring, and multi-track mixing." Style="{StaticResource SparkSubtitleStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button x:Name="AudioRecordBtn" Grid.Column="1" Content="Record Audio Only" Click="AudioRecordBtn_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SparkPrimaryButtonStyle}" />
+            </Grid>
+
+            <!-- Audio Mode & Devices -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Audio Capture Sources" Style="{StaticResource SparkSectionTitleStyle}" />
+                    <Grid ColumnSpacing="16" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <ComboBox x:Name="AudioModeCombo" Grid.Row="0" Grid.Column="0" Header="Audio Capture Mode" HorizontalAlignment="Stretch" SelectionChanged="AudioControl_Changed">
+                            <ComboBoxItem Content="System Audio + Microphone" Tag="SystemAndMicrophone" />
+                            <ComboBoxItem Content="System Audio Recording" Tag="SystemAudio" />
+                            <ComboBoxItem Content="Microphone Recording" Tag="Microphone" />
+                            <ComboBoxItem Content="No Audio (Muted)" Tag="None" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="AudioQualityCombo" Grid.Row="0" Grid.Column="1" Header="Audio Bitrate Quality" HorizontalAlignment="Stretch" SelectionChanged="AudioControl_Changed">
+                            <ComboBoxItem Content="128 kbps (Standard)" Tag="128" />
+                            <ComboBoxItem Content="192 kbps (High)" Tag="192" />
+                            <ComboBoxItem Content="256 kbps (Studio)" Tag="256" />
+                            <ComboBoxItem Content="320 kbps (Ultra)" Tag="320" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="SystemDeviceCombo" Grid.Row="1" Grid.Column="0" Header="System Audio Device (WASAPI Loopback)" HorizontalAlignment="Stretch" SelectionChanged="AudioControl_Changed" />
+                        <ComboBox x:Name="MicDeviceCombo" Grid.Row="1" Grid.Column="1" Header="Microphone Input Device" HorizontalAlignment="Stretch" SelectionChanged="AudioControl_Changed" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox x:Name="OutputDeviceCombo" Grid.Column="0" Header="Audio Output Device (For Monitoring)" HorizontalAlignment="Stretch" SelectionChanged="AudioControl_Changed" />
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
+                            <TextBlock x:Name="MicVolumeLabel" Text="Microphone Input Volume: 100%" FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                            <Slider x:Name="MicVolumeSlider" Minimum="0" Maximum="200" Value="100" ValueChanged="MicVolumeSlider_ValueChanged" />
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <ToggleSwitch x:Name="SeparateTracksToggle" Header="Separate Audio Tracks (MP4/MKV/MOV)" IsOn="True" Toggled="AudioToggle_Toggled" />
+                        <ToggleSwitch x:Name="MicMonitorToggle" Header="Live Microphone Monitoring" IsOn="False" Toggled="AudioToggle_Toggled" />
+                        <Button Content="Refresh Devices" Click="RefreshDevices_Click" VerticalAlignment="Bottom" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Live Dual Audio Level Meters & Mute Controls -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="16">
+                    <Grid>
+                        <TextBlock Text="Live Audio Level Meter" Style="{StaticResource SparkSectionTitleStyle}" />
+                        <ToggleSwitch x:Name="LiveMeterToggle" HorizontalAlignment="Right" OffContent="Meter Off" OnContent="Live Preview" IsOn="True" Toggled="LiveMeterToggle_Toggled" />
+                    </Grid>
+
+                    <!-- System Audio Meter -->
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="System Audio" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        <ProgressBar x:Name="SystemMeterBar" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Height="12" Foreground="#3B82F6" VerticalAlignment="Center" />
+                        <ToggleButton x:Name="MuteSystemBtn" Grid.Column="2" Content="Mute System" Click="MuteSystemBtn_Click" Width="115" />
+                    </Grid>
+
+                    <!-- Microphone Meter -->
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Microphone" VerticalAlignment="Center" FontWeight="SemiBold" />
+                        <ProgressBar x:Name="MicMeterBar" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Height="12" Foreground="#10B981" VerticalAlignment="Center" />
+                        <ToggleButton x:Name="MuteMicBtn" Grid.Column="2" Content="Mute Mic" Click="MuteMicBtn_Click" Width="115" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

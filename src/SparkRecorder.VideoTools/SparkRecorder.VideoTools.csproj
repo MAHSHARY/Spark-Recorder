@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>SparkRecorder.VideoTools</RootNamespace>
+    <AssemblyName>SparkRecorder.VideoTools</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SparkRecorder.Core\SparkRecorder.Core.csproj" />
+    <ProjectReference Include="..\SparkRecorder.Encoder\SparkRecorder.Encoder.csproj" />
+  </ItemGroup>
+</Project>

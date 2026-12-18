@@ -1,0 +1,284 @@
+<Page
+    x:Class="SparkRecorder.App.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="24,16,24,20">
+        <StackPanel Spacing="14">
+            <!-- Primary Studio Dashboard Stage (Modeled directly on Spark Recorder Reference UI) -->
+            <Border Background="{StaticResource SparkStudioStageGradient}"
+                    BorderBrush="#FF242F52"
+                    BorderThickness="1"
+                    CornerRadius="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Subtle Cyan-to-Violet Glowing Energy Wave Accent along bottom of stage -->
+                    <Canvas Grid.Row="0" VerticalAlignment="Bottom" Height="64" IsHitTestVisible="False" Opacity="0.72">
+                        <Path Data="M 0,48 C 160,12 310,62 470,34 C 610,10 730,52 920,26"
+                              StrokeThickness="2.5"
+                              Stroke="{StaticResource SparkNeonRimGradient}" />
+                        <Path Data="M 0,56 C 190,26 360,66 540,42 C 680,24 790,54 920,38"
+                              StrokeThickness="1.2"
+                              Opacity="0.45"
+                              Stroke="{StaticResource SparkNeonRimGradient}" />
+                    </Canvas>
+
+                    <!-- Two-Column Studio Focal Layout -->
+                    <Grid Grid.Row="0" Padding="26,22,26,20" ColumnSpacing="28">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.25*" />
+                            <ColumnDefinition Width="0.95*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left/Center: Iconic Glowing Red Circular Record Button + Start Recording Pill -->
+                        <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="18">
+                            <!-- Ambient Concentric Glow + Circular Red Record Button -->
+                            <Grid Width="156" Height="156" HorizontalAlignment="Center">
+                                <Ellipse Width="154" Height="154" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#3338BDF8" StrokeThickness="1.5" Fill="#141D63FF" />
+                                <Ellipse Width="130" Height="130" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="#4460A5FA" StrokeThickness="1.5" Fill="#1A2563EB" />
+
+                                <Button x:Name="BigRecordCircleBtn"
+                                        Click="HeroStartBtn_Click"
+                                        Style="{StaticResource SparkCleanButtonStyle}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Width="108" Height="108"
+                                        CornerRadius="54"
+                                        Padding="0"
+                                        BorderThickness="2"
+                                        BorderBrush="#66FF8A93"
+                                        Background="{StaticResource SparkRedRecordGradient}"
+                                        ToolTipService.ToolTip="Start / Stop Recording (F9)">
+                                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Ellipse x:Name="BigRecordInnerDot" Width="34" Height="34" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <Border x:Name="BigStopInnerSquare" Width="28" Height="28" CornerRadius="6" Background="White" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    </Grid>
+                                </Button>
+                            </Grid>
+
+                            <!-- Primary Electric Blue Pill CTA Button (▶ Start Recording) -->
+                            <Button x:Name="HeroStartBtn"
+                                    Click="HeroStartBtn_Click"
+                                    Style="{StaticResource SparkPrimaryButtonStyle}"
+                                    MinWidth="230"
+                                    Height="44"
+                                    CornerRadius="22"
+                                    HorizontalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <FontIcon x:Name="HeroStartIcon" Glyph="&#xE768;" FontSize="15" />
+                                    <TextBlock x:Name="HeroStartLabel" Text="Start Recording" FontSize="16" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+
+                            <!-- Live Mode Subtitle -->
+                            <TextBlock x:Name="ActiveModeText"
+                                       Text="Full Screen • System Audio + Microphone • Press F9"
+                                       FontSize="12"
+                                       Foreground="#FF94A3B8"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- Right Column: Stacked Mode Selector Cards (Select Area / Full Screen / Webcam / Audio Only) -->
+                        <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center" MaxWidth="340" HorizontalAlignment="Stretch">
+                            <Button x:Name="CardSelectArea" Click="QuickArea_Click"
+                                    Style="{StaticResource SparkCleanButtonStyle}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Height="56" Padding="18,0" CornerRadius="12"
+                                    Background="#FF1C2238" BorderBrush="#FF2B3556" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE7A8;" FontSize="20" Foreground="#FFE2E8F0" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Select Area" FontSize="15" FontWeight="SemiBold" Foreground="White" />
+                                        <TextBlock x:Name="AreaSubtitle" Text="Drag resizable region" FontSize="11" Foreground="#FF94A3B8" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="CardFullScreen" Click="QuickFullScreen_Click"
+                                    Style="{StaticResource SparkCleanButtonStyle}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Height="56" Padding="18,0" CornerRadius="12"
+                                    Background="#FF1C2238" BorderBrush="#FF3B82F6" BorderThickness="1.5">
+                                <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE7F4;" FontSize="20" Foreground="#FF60A5FA" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Full Screen" FontSize="15" FontWeight="SemiBold" Foreground="White" />
+                                        <TextBlock x:Name="FullScreenSubtitle" Text="Capture primary display" FontSize="11" Foreground="#FF94A3B8" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+
+                            <Button x:Name="CardWebcam" Click="QuickWebcam_Click"
+                                    Style="{StaticResource SparkCleanButtonStyle}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Height="56" Padding="18,0" CornerRadius="12"
+                                    Background="#FF1C2238" BorderBrush="#FF2B3556" BorderThickness="1">
+                                <Grid HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE960;" FontSize="20" Foreground="#FFE2E8F0" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Webcam" FontSize="15" FontWeight="SemiBold" Foreground="White" />
+                                            <TextBlock x:Name="WebcamCardStatus" Text="Overlay: Off" FontSize="11" Foreground="#FF94A3B8" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+
+                            <Button x:Name="CardAudioOnly" Click="QuickAudio_Click"
+                                    Style="{StaticResource SparkCleanButtonStyle}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                    Height="56" Padding="18,0" CornerRadius="12"
+                                    Background="#FF1C2238" BorderBrush="#FF2B3556" BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE720;" FontSize="20" Foreground="#FFE2E8F0" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Audio Only" FontSize="15" FontWeight="SemiBold" Foreground="White" />
+                                        <TextBlock Text="WASAPI System &amp; Microphone" FontSize="11" Foreground="#FF94A3B8" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Sleek Bottom Studio Status Strip (Free Space | 1080p · 60 FPS ⌄) matching Reference UI -->
+                    <Border Grid.Row="1" Background="#FF0F1426" BorderBrush="#FF212B4A" BorderThickness="0,1,0,0" CornerRadius="0,0,15,15" Padding="20,9">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Storage Free Space Button -->
+                            <Button Grid.Column="0" Click="OpenOutputFolder_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="Transparent" BorderThickness="0" CornerRadius="6" Padding="6,3" HorizontalAlignment="Left" ToolTipService.ToolTip="Open Recordings Output Folder">
+                                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xEDA2;" FontSize="14" Foreground="#FF94A3B8" />
+                                    <TextBlock x:Name="StorageFreeText" Text="Free Space: -- GB" FontSize="13" Foreground="#FFCBD5E1" />
+                                </StackPanel>
+                            </Button>
+
+                            <Border Grid.Column="1" Width="1" Height="18" Background="#FF263354" Margin="16,0" />
+
+                            <!-- Quick Video Quality / Resolution & FPS Dropdown (1080p · 60 FPS ⌄) -->
+                            <Button Grid.Column="2" Style="{StaticResource SparkCleanButtonStyle}" Background="Transparent" BorderThickness="0" CornerRadius="6" Padding="6,3" ToolTipService.ToolTip="Quick Resolution &amp; Frame Rate">
+                                <Button.Flyout>
+                                    <MenuFlyout>
+                                        <MenuFlyoutSubItem Text="Resolution">
+                                            <MenuFlyoutItem Text="Original Display" Click="QuickRes_Click" Tag="Original" />
+                                            <MenuFlyoutItem Text="480p" Click="QuickRes_Click" Tag="P480" />
+                                            <MenuFlyoutItem Text="720p HD" Click="QuickRes_Click" Tag="P720" />
+                                            <MenuFlyoutItem Text="1080p Full HD" Click="QuickRes_Click" Tag="P1080" />
+                                            <MenuFlyoutItem Text="1440p QHD" Click="QuickRes_Click" Tag="P1440" />
+                                            <MenuFlyoutItem Text="4K UHD" Click="QuickRes_Click" Tag="Uhd4K" />
+                                        </MenuFlyoutSubItem>
+                                        <MenuFlyoutSubItem Text="Frame Rate (FPS)">
+                                            <MenuFlyoutItem Text="24 FPS" Click="QuickFps_Click" Tag="24" />
+                                            <MenuFlyoutItem Text="30 FPS" Click="QuickFps_Click" Tag="30" />
+                                            <MenuFlyoutItem Text="60 FPS" Click="QuickFps_Click" Tag="60" />
+                                            <MenuFlyoutItem Text="90 FPS" Click="QuickFps_Click" Tag="90" />
+                                            <MenuFlyoutItem Text="120 FPS" Click="QuickFps_Click" Tag="120" />
+                                        </MenuFlyoutSubItem>
+                                        <MenuFlyoutSeparator />
+                                        <MenuFlyoutItem Text="All Video Settings..." Click="GoScreenSettings_Click" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <FontIcon Glyph="&#xE713;" FontSize="14" Foreground="#FF94A3B8" />
+                                    <TextBlock x:Name="FooterVideoQualityText" Text="1080p · 60 FPS" FontSize="13" FontWeight="SemiBold" Foreground="#FFE2E8F0" />
+                                    <FontIcon Glyph="&#xE70D;" FontSize="10" Foreground="#FF94A3B8" Margin="2,2,0,0" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Compact Stats & Recent Recordings Row -->
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.9*" />
+                    <ColumnDefinition Width="1.4*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Recording Statistics -->
+                <Border Grid.Column="0" Style="{StaticResource SparkCardStyle}" Padding="16">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Recording Statistics" Style="{StaticResource SparkSectionTitleStyle}" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.72*" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="1.25*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{ThemeResource SparkCardElevatedBrush}" CornerRadius="10" Padding="10,8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Clips" FontSize="11" Foreground="{ThemeResource SparkMutedTextBrush}" TextTrimming="None" />
+                                    <Viewbox MaxHeight="24" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                        <TextBlock x:Name="StatCountText" Text="0" FontSize="17" FontWeight="Bold" Foreground="#FF38BDF8" />
+                                    </Viewbox>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="{ThemeResource SparkCardElevatedBrush}" CornerRadius="10" Padding="10,8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Duration" FontSize="11" Foreground="{ThemeResource SparkMutedTextBrush}" TextTrimming="None" />
+                                    <Viewbox MaxHeight="24" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                        <TextBlock x:Name="StatDurationText" Text="00:00" FontSize="17" FontWeight="Bold" Foreground="#FFA78BFA" />
+                                    </Viewbox>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{ThemeResource SparkCardElevatedBrush}" CornerRadius="10" Padding="10,8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="Size" FontSize="11" Foreground="{ThemeResource SparkMutedTextBrush}" TextTrimming="None" />
+                                    <Viewbox MaxHeight="24" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                        <TextBlock x:Name="StatSizeText" Text="0 B" FontSize="17" FontWeight="Bold" Foreground="#FF10B981" />
+                                    </Viewbox>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <ProgressBar x:Name="StorageProgress" Minimum="0" Maximum="100" Value="25" Height="6" Foreground="#FF3B82F6" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Capture Studio" Click="GoScreenSettings_Click" FontSize="12" Padding="10,5" />
+                            <Button Content="Audio Mixer" Click="GoAudioSettings_Click" FontSize="12" Padding="10,5" />
+                            <Button Content="Video Tools" Click="GoVideoTools_Click" FontSize="12" Padding="10,5" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Recent Recordings -->
+                <Border Grid.Column="1" Style="{StaticResource SparkCardStyle}" Padding="16">
+                    <StackPanel Spacing="10">
+                        <Grid>
+                            <TextBlock Text="Recent Recordings" Style="{StaticResource SparkSectionTitleStyle}" />
+                            <HyperlinkButton Content="View Library →" HorizontalAlignment="Right" Click="GoHistory_Click" Padding="0" FontSize="12" />
+                        </Grid>
+                        <TextBlock x:Name="EmptyRecentText" Text="No recordings yet. Click the red Record button or press F9!" Foreground="{ThemeResource SparkMutedTextBrush}" FontSize="13" Visibility="Collapsed" />
+                        <ListView x:Name="RecentList" SelectionMode="Single" DoubleTapped="RecentList_DoubleTapped" MaxHeight="165">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Padding="6,4" ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="8" Background="#FF1E2942">
+                                            <FontIcon Glyph="&#xE714;" Foreground="#FF60A5FA" FontSize="14" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2" Text="{Binding SizeText}" VerticalAlignment="Center" FontSize="11" Foreground="#FF94A3B8" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,67 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="Spark Recorder"
+    Manufacturer="Sheikh Mahshary Shihab"
+    Version="$(var.ProductVersion)"
+    UpgradeCode="E47B5F21-9A0C-4D3E-8B2F-1C5E9F8A7D60"
+    Scope="perMachine"
+    InstallerVersion="500">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Spark Recorder is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="SparkAppIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="SparkAppIcon.ico" />
+    <Property Id="ARPHELPLINK" Value="https://sparkrecorder.app" />
+    <Property Id="ARPURLINFOABOUT" Value="https://sparkrecorder.app" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Spark Recorder" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Spark Recorder" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <!-- Auto-harvest all published native WinUI 3, .NET 8, Assets, and FFmpeg payload files -->
+    <ComponentGroup Id="ProductFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**">
+        <Exclude Files="$(var.PublishDir)\**\*.pdb" />
+        <Exclude Files="$(var.PublishDir)\portable.marker" />
+      </Files>
+    </ComponentGroup>
+
+    <!-- Start Menu & Desktop Shortcuts -->
+    <ComponentGroup Id="ProductShortcuts">
+      <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="A914C73E-6B1D-4C84-9F1E-2C3B4D5E6F01">
+        <Shortcut
+          Id="ApplicationStartMenuShortcut"
+          Name="Spark Recorder"
+          Description="Native Windows Screen Recorder"
+          Target="[INSTALLFOLDER]SparkRecorder.exe"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="SparkAppIcon.ico" />
+        <RemoveFolder Id="CleanUpStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\SparkRecorder" Name="StartMenuShortcutInstalled" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+
+      <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="B825D84F-7C2E-4D95-8A2F-3D4C5E6F7A02">
+        <Shortcut
+          Id="ApplicationDesktopShortcut"
+          Name="Spark Recorder"
+          Description="Native Windows Screen Recorder"
+          Target="[INSTALLFOLDER]SparkRecorder.exe"
+          WorkingDirectory="INSTALLFOLDER"
+          Icon="SparkAppIcon.ico" />
+        <RegistryValue Root="HKCU" Key="Software\SparkRecorder" Name="DesktopShortcutInstalled" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainApplication" Title="Spark Recorder" Level="1">
+      <ComponentGroupRef Id="ProductFiles" />
+      <ComponentGroupRef Id="ProductShortcuts" />
+    </Feature>
+  </Package>
+</Wix>

@@ -1,0 +1,155 @@
+<Window
+    x:Class="SparkRecorder.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Spark Recorder">
+    <Window.SystemBackdrop>
+        <MicaBackdrop Kind="BaseAlt" />
+    </Window.SystemBackdrop>
+
+    <Grid Background="{ThemeResource SparkCanvasBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Ultra-Clean Professional Windows 11 Studio Top Bar -->
+        <Border Grid.Row="0" Background="{ThemeResource SparkTopBarBrush}" BorderBrush="#FF1B233D" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="148" /> <!-- Reserved for Windows 11 Min/Max/Close caption buttons -->
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Brand Identity (matches reference top bar) -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" Margin="16,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="26" Height="26" />
+                    <TextBlock Text="Spark Recorder" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource SparkPrimaryTextBrush}" VerticalAlignment="Center" />
+                    <Border Background="#FF16203B" BorderBrush="#FF293B6A" BorderThickness="1" CornerRadius="6" Padding="7,2" VerticalAlignment="Center">
+                        <TextBlock Text="v1.4.0" FontSize="10" FontWeight="SemiBold" Foreground="#FF60A5FA" />
+                    </Border>
+                </StackPanel>
+
+                <!-- Dedicated Draggable Title Bar Area -->
+                <Grid x:Name="AppTitleBar" Grid.Column="1" Background="Transparent" />
+
+                <!-- Right Studio Status & Quick Actions Capsule -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,8,0">
+                    <!-- Signature Neon Cyan-to-Violet REC Pill (from reference image!) -->
+                    <Border x:Name="LiveTitleBadge"
+                            Background="#FF0B0F1E"
+                            BorderBrush="{StaticResource SparkNeonRimGradient}"
+                            BorderThickness="1.5"
+                            CornerRadius="15"
+                            Padding="11,4"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse x:Name="LiveTitleDot" Width="8" Height="8" Fill="#FFFF2636" />
+                            <TextBlock Text="REC" FontSize="11" FontWeight="Bold" Foreground="White" CharacterSpacing="50" />
+                            <Border Width="1" Height="12" Background="#FF334155" />
+                            <TextBlock x:Name="LiveTitleTimer" Text="00:00:00" FontSize="12" FontWeight="SemiBold" Foreground="White" FontFamily="Consolas" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Hardware Encoder Readiness Pill -->
+                    <Border x:Name="GpuStatusPill"
+                            Background="#FF121A30"
+                            BorderBrush="#FF233054"
+                            BorderThickness="1"
+                            CornerRadius="14"
+                            Padding="10,4"
+                            VerticalAlignment="Center"
+                            ToolTipService.ToolTip="Detected Hardware GPU Encoder">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse x:Name="GpuStatusDot" Width="7" Height="7" Fill="#FF10B981" />
+                            <TextBlock x:Name="GpuStatusLabel" Text="GPU Ready" FontSize="11" Foreground="#FFCBD5E1" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Compact Quick Action Icons -->
+                    <Border Background="#FF121A30" BorderBrush="#FF233054" BorderThickness="1" CornerRadius="10" Padding="3,2">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button Click="TopBarFloatingBar_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="Transparent" BorderThickness="0" Padding="7,5" CornerRadius="7" ToolTipService.ToolTip="Show Floating Control Bar">
+                                <FontIcon Glyph="&#xE8A7;" FontSize="13" Foreground="#FFCBD5E1" />
+                            </Button>
+                            <Button Click="TopBarScreenshot_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="Transparent" BorderThickness="0" Padding="7,5" CornerRadius="7" ToolTipService.ToolTip="Quick Screenshot (F11)">
+                                <FontIcon Glyph="&#xE722;" FontSize="13" Foreground="#FFCBD5E1" />
+                            </Button>
+                            <Button Click="TopBarAnnotate_Click" Style="{StaticResource SparkCleanButtonStyle}" Background="Transparent" BorderThickness="0" Padding="7,5" CornerRadius="7" ToolTipService.ToolTip="Screen Annotation Toolbar">
+                                <FontIcon Glyph="&#xEE56;" FontSize="13" Foreground="#FF38BDF8" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Navigation Shell matching Reference Sidebar -->
+        <NavigationView
+            x:Name="NavView"
+            Grid.Row="1"
+            PaneDisplayMode="Left"
+            IsPaneToggleButtonVisible="False"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            OpenPaneLength="226"
+            CompactPaneLength="56"
+            SelectionChanged="NavView_SelectionChanged">
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Home" Tag="home">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE80F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Screen Recording" Tag="screen">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7F4;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Audio Recording" Tag="audio">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE720;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Recording History" Tag="history">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE81C;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Video Tools" Tag="tools">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE90F;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Settings" Tag="settings">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE713;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="About" Tag="about">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE946;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Grid Background="{ThemeResource SparkCanvasBrush}">
+                <Frame x:Name="ContentFrame" />
+
+                <!-- Non-blocking Toast Banner -->
+                <InfoBar
+                    x:Name="ToastInfoBar"
+                    VerticalAlignment="Bottom"
+                    HorizontalAlignment="Right"
+                    Margin="20"
+                    MaxWidth="440"
+                    IsOpen="False"
+                    IsClosable="True" />
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Window>

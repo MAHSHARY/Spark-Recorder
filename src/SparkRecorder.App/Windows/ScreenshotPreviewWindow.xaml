@@ -1,0 +1,39 @@
+<Window
+    x:Class="SparkRecorder.App.Windows.ScreenshotPreviewWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Spark Recorder – Screenshot Preview">
+    <Grid Background="{ThemeResource SparkCanvasBrush}" Padding="20" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE722;" Foreground="#3B82F6" FontSize="20" />
+                <TextBlock Text="Screenshot Captured" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock x:Name="InfoText" Foreground="{ThemeResource SparkMutedTextBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#070B14" BorderBrush="{ThemeResource SparkCardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="8">
+            <Image x:Name="PreviewImage" Stretch="Uniform" />
+        </Border>
+
+        <Grid Grid.Row="2">
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                <ComboBox x:Name="FormatCombo" Width="110" SelectedIndex="0">
+                    <ComboBoxItem Content="PNG" Tag="Png" />
+                    <ComboBoxItem Content="JPG" Tag="Jpg" />
+                    <ComboBoxItem Content="BMP" Tag="Bmp" />
+                </ComboBox>
+                <Button Content="Save As..." Click="SaveAs_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                <Button Content="Copy to Clipboard" Click="Copy_Click" />
+                <Button Content="Open Folder" Click="OpenFolder_Click" />
+            </StackPanel>
+            <Button Content="Close" Click="Close_Click" HorizontalAlignment="Right" />
+        </Grid>
+    </Grid>
+</Window>

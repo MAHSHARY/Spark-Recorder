@@ -1,0 +1,184 @@
+<Page
+    x:Class="SparkRecorder.App.Pages.VideoToolsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Padding="28,20,28,24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Video Tools" Style="{StaticResource SparkPageTitleStyle}" />
+            <TextBlock Text="FFmpeg-powered studio utilities: Trim, Crop, Extract Audio, Convert Format, Compress, and Merge." Style="{StaticResource SparkSubtitleStyle}" />
+        </StackPanel>
+
+        <Pivot Grid.Row="1">
+            <!-- 1. Trim Video -->
+            <PivotItem Header="Trim">
+                <Border Style="{StaticResource SparkCardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TrimInputBox" Grid.Column="0" Header="Source Video File" PlaceholderText="Select a recording..." />
+                            <Button Grid.Column="1" Content="Browse..." Click="BrowseTrim_Click" VerticalAlignment="Bottom" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <TextBox x:Name="TrimStartBox" Header="Start Time (hh:mm:ss)" Text="00:00:00" Width="170" />
+                            <TextBox x:Name="TrimEndBox" Header="End Time (hh:mm:ss)" Text="00:00:10" Width="170" />
+                            <CheckBox x:Name="TrimCopyCheck" Content="Fast Stream Copy (Lossless)" IsChecked="True" VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <Button Content="Trim Video" Click="RunTrim_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                    </StackPanel>
+                </Border>
+            </PivotItem>
+
+            <!-- 2. Crop Video -->
+            <PivotItem Header="Crop">
+                <Border Style="{StaticResource SparkCardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="CropInputBox" Grid.Column="0" Header="Source Video File" PlaceholderText="Select a recording..." />
+                            <Button Grid.Column="1" Content="Browse..." Click="BrowseCrop_Click" VerticalAlignment="Bottom" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <NumberBox x:Name="CropXBox" Header="X Offset" Value="0" Minimum="0" Width="120" />
+                            <NumberBox x:Name="CropYBox" Header="Y Offset" Value="0" Minimum="0" Width="120" />
+                            <NumberBox x:Name="CropWBox" Header="Width" Value="1280" Minimum="64" Width="130" />
+                            <NumberBox x:Name="CropHBox" Header="Height" Value="720" Minimum="64" Width="130" />
+                        </StackPanel>
+                        <Button Content="Crop Video" Click="RunCrop_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                    </StackPanel>
+                </Border>
+            </PivotItem>
+
+            <!-- 3. Extract Audio -->
+            <PivotItem Header="Audio">
+                <Border Style="{StaticResource SparkCardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="AudioInputBox" Grid.Column="0" Header="Source Video File" PlaceholderText="Select a recording..." />
+                            <Button Grid.Column="1" Content="Browse..." Click="BrowseAudio_Click" VerticalAlignment="Bottom" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <ComboBox x:Name="ExtractFormatCombo" Header="Output Audio Format" Width="180" SelectedIndex="0">
+                                <ComboBoxItem Content="MP3 (.mp3)" Tag="Mp3" />
+                                <ComboBoxItem Content="WAV (.wav)" Tag="Wav" />
+                                <ComboBoxItem Content="AAC (.m4a)" Tag="Aac" />
+                                <ComboBoxItem Content="FLAC (.flac)" Tag="Flac" />
+                            </ComboBox>
+                            <ComboBox x:Name="ExtractBitrateCombo" Header="Bitrate" Width="150" SelectedIndex="1">
+                                <ComboBoxItem Content="128 kbps" Tag="128" />
+                                <ComboBoxItem Content="192 kbps" Tag="192" />
+                                <ComboBoxItem Content="320 kbps" Tag="320" />
+                            </ComboBox>
+                        </StackPanel>
+                        <Button Content="Extract Audio Track" Click="RunExtractAudio_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                    </StackPanel>
+                </Border>
+            </PivotItem>
+
+            <!-- 4. Convert Format -->
+            <PivotItem Header="Convert">
+                <Border Style="{StaticResource SparkCardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ConvertInputBox" Grid.Column="0" Header="Source Video File" PlaceholderText="Select a recording..." />
+                            <Button Grid.Column="1" Content="Browse..." Click="BrowseConvert_Click" VerticalAlignment="Bottom" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <ComboBox x:Name="ConvertFormatCombo" Header="Target Container" Width="180" SelectedIndex="0">
+                                <ComboBoxItem Content="MP4 (.mp4)" Tag="Mp4" />
+                                <ComboBoxItem Content="MKV (.mkv)" Tag="Mkv" />
+                                <ComboBoxItem Content="MOV (.mov)" Tag="Mov" />
+                                <ComboBoxItem Content="AVI (.avi)" Tag="Avi" />
+                            </ComboBox>
+                            <ComboBox x:Name="ConvertCodecCombo" Header="Target Codec" Width="180" SelectedIndex="0">
+                                <ComboBoxItem Content="H.264" Tag="H264" />
+                                <ComboBoxItem Content="H.265 / HEVC" Tag="H265" />
+                                <ComboBoxItem Content="AV1" Tag="Av1" />
+                            </ComboBox>
+                        </StackPanel>
+                        <Button Content="Convert Video" Click="RunConvert_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                    </StackPanel>
+                </Border>
+            </PivotItem>
+
+            <!-- 5. Compress Video -->
+            <PivotItem Header="Compress">
+                <Border Style="{StaticResource SparkCardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="CompressInputBox" Grid.Column="0" Header="Source Video File" PlaceholderText="Select a recording..." />
+                            <Button Grid.Column="1" Content="Browse..." Click="BrowseCompress_Click" VerticalAlignment="Bottom" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="20">
+                            <StackPanel Width="240">
+                                <TextBlock x:Name="CrfLabel" Text="Compression Level (CRF 26 – Balanced)" FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                                <Slider x:Name="CrfSlider" Minimum="18" Maximum="36" Value="26" ValueChanged="CrfSlider_ValueChanged" />
+                            </StackPanel>
+                            <ComboBox x:Name="CompressScaleCombo" Header="Max Height" Width="180" SelectedIndex="0">
+                                <ComboBoxItem Content="Keep Original" Tag="0" />
+                                <ComboBoxItem Content="1080p" Tag="1080" />
+                                <ComboBoxItem Content="720p" Tag="720" />
+                                <ComboBoxItem Content="480p" Tag="480" />
+                            </ComboBox>
+                        </StackPanel>
+                        <Button Content="Compress Video" Click="RunCompress_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                    </StackPanel>
+                </Border>
+            </PivotItem>
+
+            <!-- 6. Merge Recordings -->
+            <PivotItem Header="Merge">
+                <Border Style="{StaticResource SparkCardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Add Video Clips..." Click="AddMergeFiles_Click" />
+                            <Button Content="Clear List" Click="ClearMergeFiles_Click" />
+                        </StackPanel>
+                        <ListView x:Name="MergeFilesList" MaxHeight="200" BorderBrush="{ThemeResource SparkCardBorderBrush}" BorderThickness="1" CornerRadius="8" />
+                        <Button Content="Merge Selected Recordings" Click="RunMerge_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                    </StackPanel>
+                </Border>
+            </PivotItem>
+        </Pivot>
+
+        <!-- Processing Status Bar -->
+        <Border Grid.Row="2" Style="{StaticResource SparkCardStyle}" Padding="14">
+            <Grid ColumnSpacing="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Spacing="6">
+                    <TextBlock x:Name="ToolStatusText" Text="Ready. Select a tool and source clip to begin." FontSize="13" />
+                    <ProgressBar x:Name="ToolProgressBar" Minimum="0" Maximum="100" Value="0" Height="6" Foreground="#3B82F6" />
+                </StackPanel>
+                <Button x:Name="OpenOutputBtn" Grid.Column="1" Content="Open Result" Click="OpenOutputBtn_Click" IsEnabled="False" />
+                <Button x:Name="CancelToolBtn" Grid.Column="2" Content="Cancel" Click="CancelToolBtn_Click" IsEnabled="False" />
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

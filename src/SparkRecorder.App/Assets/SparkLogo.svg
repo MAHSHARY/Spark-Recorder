@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A184D"/>
+      <stop offset="50%" stop-color="#141852"/>
+      <stop offset="100%" stop-color="#2D0F5E"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="45%" stop-color="#3B82F6"/>
+      <stop offset="78%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#E879F9"/>
+    </linearGradient>
+    <linearGradient id="swooshGrad" x1="0%" y1="70%" x2="100%" y2="10%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+    <linearGradient id="camBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D8E2FF"/>
+    </linearGradient>
+    <linearGradient id="playGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="18"/>
+  <!-- Top-left & Bottom-right Viewfinder Brackets -->
+  <path d="M98 164 L98 114 Q98 98 114 98 L164 98" fill="none" stroke="#F8FAFC" stroke-width="14" stroke-linecap="round"/>
+  <path d="M414 348 L414 398 Q414 414 398 414 L348 414" fill="none" stroke="#F8FAFC" stroke-width="14" stroke-linecap="round"/>
+  <!-- Red REC Dot -->
+  <circle cx="148" cy="148" r="18" fill="#FF2A2A"/>
+  <!-- Cyan-Violet Orbital Swoosh -->
+  <path d="M132 288 C74 358 134 426 248 394 C350 364 426 276 392 178 C374 128 310 124 242 152" fill="none" stroke="url(#swooshGrad)" stroke-width="24" stroke-linecap="round"/>
+  <!-- White Camera Body + Lens -->
+  <rect x="136" y="182" width="194" height="148" rx="34" fill="url(#camBodyGrad)"/>
+  <path d="M336 226 L396 190 Q406 184 406 196 L406 316 Q406 328 396 322 L336 286 Z" fill="url(#camBodyGrad)"/>
+  <!-- Blue Play Triangle -->
+  <path d="M204 216 L274 256 L204 296 Z" fill="url(#playGrad)" stroke="url(#playGrad)" stroke-width="12" stroke-linejoin="round"/>
+  <!-- 4-Point Spark Star -->
+  <path d="M372 68 L382 108 L422 118 L382 128 L372 168 L362 128 L322 118 L362 108 Z" fill="#FFFFFF"/>
+</svg>

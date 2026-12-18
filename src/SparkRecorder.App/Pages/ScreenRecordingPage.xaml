@@ -1,0 +1,267 @@
+<Page
+    x:Class="SparkRecorder.App.Pages.ScreenRecordingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="20">
+            <!-- Header: Pro Capture & Video Studio (distinct from Home's quick-launch dashboard) -->
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Capture &amp; Video Studio" Style="{StaticResource SparkPageTitleStyle}" />
+                    <TextBlock Text="Live source preview, multi-display &amp; window targeting, GPU encoder bitrate tuning, webcam &amp; screenshots." Style="{StaticResource SparkSubtitleStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="Save as Defaults" Click="SavePresetBtn_Click" />
+                    <Button x:Name="RecordBtn" Content="Start Capture (F9)" Click="RecordBtn_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Live Capture Source Preview Card (Unique to Screen Recording Studio) -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Height="180" CornerRadius="10" Background="#FF070B16" BorderBrush="#FF263354" BorderThickness="1">
+                        <Grid>
+                            <Image x:Name="LivePreviewImage" Stretch="Uniform" />
+                            <Border Background="#BB0F172A" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8">
+                                <TextBlock x:Name="PreviewMetaBadge" Text="LIVE PREVIEW" FontSize="10" FontWeight="SemiBold" Foreground="#FF38BDF8" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                        <TextBlock Text="Active Capture Source Preview" Style="{StaticResource SparkSectionTitleStyle}" />
+                        <TextBlock x:Name="PreviewDetailsText" Text="Preview your exact selected display, window, or custom pixel region before recording." FontSize="13" Foreground="{ThemeResource SparkMutedTextBrush}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Content="Refresh Preview" Click="RefreshPreview_Click" />
+                            <Button Content="Select Area Interactively..." Click="PickAreaBtn_Click" />
+                            <Button Content="Screen Annotation" Click="OpenAnnotation_Click" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Capture Mode & Source Card -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Capture Mode &amp; Source" Style="{StaticResource SparkSectionTitleStyle}" />
+
+                    <Grid ColumnSpacing="16" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <ComboBox x:Name="ModeCombo" Grid.Row="0" Grid.Column="0" Header="Recording Mode" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="Full Screen Recording" Tag="FullScreen" />
+                            <ComboBoxItem Content="Select Area Recording" Tag="SelectArea" />
+                            <ComboBoxItem Content="Custom Region Recording" Tag="CustomRegion" />
+                            <ComboBoxItem Content="Specific Window Recording" Tag="SpecificWindow" />
+                            <ComboBoxItem Content="Application Window Recording" Tag="ApplicationWindow" />
+                            <ComboBoxItem Content="Multiple Display Recording" Tag="MultipleDisplay" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="MonitorCombo" Grid.Row="0" Grid.Column="1" Header="Target Monitor" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed" />
+
+                        <ComboBox x:Name="BackendCombo" Grid.Row="0" Grid.Column="2" Header="Capture Engine Backend" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="Auto (WGC → DXGI → GDI)" Tag="Auto" />
+                            <ComboBoxItem Content="Windows Graphics Capture API" Tag="WindowsGraphicsCapture" />
+                            <ComboBoxItem Content="DXGI Desktop Duplication API" Tag="DesktopDuplication" />
+                            <ComboBoxItem Content="GDI Multi-Display Fallback" Tag="GdiFallback" />
+                        </ComboBox>
+
+                        <!-- Window Selector Row -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                            <ComboBox x:Name="WindowCombo" Header="Target Application / Window" Width="430" SelectionChanged="ConfigControl_Changed" />
+                            <Button Content="Refresh Windows" Click="RefreshSources_Click" VerticalAlignment="Bottom" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Spacing="6" VerticalAlignment="Bottom">
+                            <TextBlock Text="Active Region Bounds" FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                            <Border Background="{ThemeResource SparkCardElevatedBrush}" BorderBrush="{ThemeResource SparkCardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7">
+                                <TextBlock x:Name="RegionSummaryText" Text="Region: 1280×720 @ (100, 100)" FontSize="12" FontFamily="Consolas" Foreground="#FF60A5FA" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Custom Region Coordinates -->
+                    <StackPanel x:Name="CustomRegionPanel" Orientation="Horizontal" Spacing="10" Visibility="Collapsed">
+                        <NumberBox x:Name="RegionXBox" Header="X" Value="100" Width="110" ValueChanged="RegionBox_Changed" />
+                        <NumberBox x:Name="RegionYBox" Header="Y" Value="100" Width="110" ValueChanged="RegionBox_Changed" />
+                        <NumberBox x:Name="RegionWBox" Header="Width" Value="1280" Minimum="64" Width="120" ValueChanged="RegionBox_Changed" />
+                        <NumberBox x:Name="RegionHBox" Header="Height" Value="720" Minimum="64" Width="120" ValueChanged="RegionBox_Changed" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <CheckBox x:Name="CursorCheck" Content="Capture Mouse Cursor" IsChecked="True" Click="ConfigControl_Changed" />
+                        <CheckBox x:Name="ExcludeBarCheck" Content="Hide Floating Control Bar from Recording" IsChecked="True" Click="ConfigControl_Changed" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Video Encoding Settings Card -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Video Encoding Settings" Style="{StaticResource SparkSectionTitleStyle}" />
+                    <Grid ColumnSpacing="16" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <ComboBox x:Name="ResolutionCombo" Grid.Row="0" Grid.Column="0" Header="Resolution" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="Original Display Resolution" Tag="Original" />
+                            <ComboBoxItem Content="480p (854×480)" Tag="P480" />
+                            <ComboBoxItem Content="720p HD (1280×720)" Tag="P720" />
+                            <ComboBoxItem Content="1080p Full HD (1920×1080)" Tag="P1080" />
+                            <ComboBoxItem Content="1440p QHD (2560×1440)" Tag="P1440" />
+                            <ComboBoxItem Content="4K UHD (3840×2160)" Tag="Uhd4K" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="FpsCombo" Grid.Row="0" Grid.Column="1" Header="Frame Rate (FPS)" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="15 FPS" Tag="15" />
+                            <ComboBoxItem Content="24 FPS" Tag="24" />
+                            <ComboBoxItem Content="30 FPS" Tag="30" />
+                            <ComboBoxItem Content="50 FPS" Tag="50" />
+                            <ComboBoxItem Content="60 FPS" Tag="60" />
+                            <ComboBoxItem Content="90 FPS" Tag="90" />
+                            <ComboBoxItem Content="120 FPS" Tag="120" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="FormatCombo" Grid.Row="0" Grid.Column="2" Header="Container Format" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="MP4 (.mp4)" Tag="Mp4" />
+                            <ComboBoxItem Content="MKV (.mkv)" Tag="Mkv" />
+                            <ComboBoxItem Content="MOV (.mov)" Tag="Mov" />
+                            <ComboBoxItem Content="AVI (.avi)" Tag="Avi" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="CodecCombo" Grid.Row="1" Grid.Column="0" Header="Video Codec" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="H.264 (AVC)" Tag="H264" />
+                            <ComboBoxItem Content="H.265 (HEVC)" Tag="H265" />
+                            <ComboBoxItem Content="AV1 (When Supported)" Tag="Av1" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="QualityCombo" Grid.Row="1" Grid.Column="1" Header="Quality Preset" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="Low" Tag="Low" />
+                            <ComboBoxItem Content="Medium" Tag="Medium" />
+                            <ComboBoxItem Content="High" Tag="High" />
+                            <ComboBoxItem Content="Ultra" Tag="Ultra" />
+                            <ComboBoxItem Content="Custom Bitrate" Tag="Custom" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="HwEncoderCombo" Grid.Row="1" Grid.Column="2" Header="Hardware GPU Encoder" HorizontalAlignment="Stretch" SelectionChanged="ConfigControl_Changed">
+                            <ComboBoxItem Content="Auto Detect Best GPU" Tag="Auto" />
+                            <ComboBoxItem Content="NVIDIA NVENC" Tag="Nvenc" />
+                            <ComboBoxItem Content="Intel Quick Sync (QSV)" Tag="QuickSync" />
+                            <ComboBoxItem Content="AMD AMF" Tag="Amf" />
+                            <ComboBoxItem Content="Windows Media Foundation" Tag="MediaFoundation" />
+                            <ComboBoxItem Content="CPU Software Fallback" Tag="Software" />
+                        </ComboBox>
+
+                        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Spacing="4">
+                            <TextBlock x:Name="BitrateLabel" Text="Custom Bitrate: 8,000 kbps" FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                            <Slider x:Name="BitrateSlider" Minimum="1000" Maximum="40000" StepFrequency="500" Value="8000" ValueChanged="BitrateSlider_ValueChanged" />
+                        </StackPanel>
+
+                        <TextBlock x:Name="DetectedHwText" Grid.Row="2" Grid.Column="2" VerticalAlignment="Center" FontSize="12" Foreground="#60A5FA" TextWrapping="Wrap" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Webcam Overlay & Screenshot System Row -->
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Webcam Overlay Card -->
+                <Border Grid.Column="0" Style="{StaticResource SparkCardStyle}">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <TextBlock Text="Webcam Overlay" Style="{StaticResource SparkSectionTitleStyle}" />
+                            <ToggleSwitch x:Name="WebcamToggle" HorizontalAlignment="Right" OffContent="Off" OnContent="On" Toggled="WebcamToggle_Toggled" />
+                        </Grid>
+
+                        <Grid ColumnSpacing="12" RowSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <ComboBox x:Name="WebcamDeviceCombo" Grid.Row="0" Grid.Column="0" Header="Camera Device" HorizontalAlignment="Stretch" SelectionChanged="WebcamOption_Changed" />
+                            <ComboBox x:Name="WebcamShapeCombo" Grid.Row="0" Grid.Column="1" Header="Frame Style" HorizontalAlignment="Stretch" SelectionChanged="WebcamOption_Changed">
+                                <ComboBoxItem Content="Rounded Rectangle" Tag="RoundedRectangle" />
+                                <ComboBoxItem Content="Circular Frame" Tag="Circle" />
+                            </ComboBox>
+
+                            <ComboBox x:Name="WebcamPosCombo" Grid.Row="1" Grid.Column="0" Header="Position" HorizontalAlignment="Stretch" SelectionChanged="WebcamOption_Changed">
+                                <ComboBoxItem Content="Bottom Right" Tag="BottomRight" />
+                                <ComboBoxItem Content="Bottom Left" Tag="BottomLeft" />
+                                <ComboBoxItem Content="Top Right" Tag="TopRight" />
+                                <ComboBoxItem Content="Top Left" Tag="TopLeft" />
+                            </ComboBox>
+
+                            <ComboBox x:Name="WebcamBorderColorCombo" Grid.Row="1" Grid.Column="1" Header="Border Accent" HorizontalAlignment="Stretch" SelectionChanged="WebcamOption_Changed">
+                                <ComboBoxItem Content="Electric Blue" Tag="#3B82F6" />
+                                <ComboBoxItem Content="Violet" Tag="#7C3AED" />
+                                <ComboBoxItem Content="Emerald" Tag="#10B981" />
+                                <ComboBoxItem Content="White" Tag="#FFFFFF" />
+                            </ComboBox>
+
+                            <StackPanel Grid.Row="2" Grid.Column="0">
+                                <TextBlock x:Name="WebcamSizeLabel" Text="Size: 260 px" FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                                <Slider x:Name="WebcamSizeSlider" Minimum="160" Maximum="480" Value="260" ValueChanged="WebcamSlider_Changed" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="2" Grid.Column="1">
+                                <TextBlock x:Name="WebcamBorderLabel" Text="Border Thickness: 3 px" FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                                <Slider x:Name="WebcamBorderSlider" Minimum="0" Maximum="10" Value="3" ValueChanged="WebcamSlider_Changed" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Screenshot System Card -->
+                <Border Grid.Column="1" Style="{StaticResource SparkCardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Screenshot System" Style="{StaticResource SparkSectionTitleStyle}" />
+                        <ComboBox x:Name="ScreenshotFormatCombo" Header="Image Format" HorizontalAlignment="Stretch" SelectedIndex="0">
+                            <ComboBoxItem Content="PNG (Lossless)" Tag="Png" />
+                            <ComboBoxItem Content="JPG (High Quality)" Tag="Jpg" />
+                            <ComboBoxItem Content="BMP (Uncompressed)" Tag="Bmp" />
+                        </ComboBox>
+                        <Button Content="Full Screen Screenshot (F11)" Click="ShotFullScreen_Click" HorizontalAlignment="Stretch" />
+                        <Button Content="Selected Area Screenshot" Click="ShotArea_Click" HorizontalAlignment="Stretch" />
+                        <Button Content="Active Window Screenshot" Click="ShotWindow_Click" HorizontalAlignment="Stretch" />
+                        <Button Content="Open Screenshots Folder" Click="OpenShotsFolder_Click" HorizontalAlignment="Stretch" Background="Transparent" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

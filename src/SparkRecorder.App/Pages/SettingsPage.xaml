@@ -1,0 +1,196 @@
+<Page
+    x:Class="SparkRecorder.App.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Padding="28,20,28,28">
+        <StackPanel Spacing="20">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Settings" Style="{StaticResource SparkPageTitleStyle}" />
+                    <TextBlock Text="All preferences are stored locally in SQLite and applied immediately." Style="{StaticResource SparkSubtitleStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Save All Settings" Click="SaveAllBtn_Click" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SparkPrimaryButtonStyle}" />
+            </Grid>
+
+            <!-- General Settings -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="General" Style="{StaticResource SparkSectionTitleStyle}" />
+                    <Grid ColumnSpacing="24" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <ToggleSwitch x:Name="LaunchStartupToggle" Grid.Row="0" Grid.Column="0" Header="Launch at Windows Startup" />
+                        <ToggleSwitch x:Name="MinimizeTrayToggle" Grid.Row="0" Grid.Column="1" Header="Minimize to System Tray on Close" />
+                        <ToggleSwitch x:Name="StartOnLaunchToggle" Grid.Row="1" Grid.Column="0" Header="Start Recording Automatically on Launch" />
+                        <ToggleSwitch x:Name="NotificationsToggle" Grid.Row="1" Grid.Column="1" Header="Show Desktop Notifications" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Recording Defaults -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Recording Defaults" Style="{StaticResource SparkSectionTitleStyle}" />
+                    <Grid ColumnSpacing="14" RowSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox x:Name="DefResCombo" Grid.Column="0" Header="Default Resolution" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Original" Tag="Original" />
+                            <ComboBoxItem Content="480p" Tag="P480" />
+                            <ComboBoxItem Content="720p" Tag="P720" />
+                            <ComboBoxItem Content="1080p" Tag="P1080" />
+                            <ComboBoxItem Content="1440p" Tag="P1440" />
+                            <ComboBoxItem Content="4K" Tag="Uhd4K" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="DefFpsCombo" Grid.Column="1" Header="Default FPS" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="15 FPS" Tag="15" />
+                            <ComboBoxItem Content="24 FPS" Tag="24" />
+                            <ComboBoxItem Content="30 FPS" Tag="30" />
+                            <ComboBoxItem Content="50 FPS" Tag="50" />
+                            <ComboBoxItem Content="60 FPS" Tag="60" />
+                            <ComboBoxItem Content="90 FPS" Tag="90" />
+                            <ComboBoxItem Content="120 FPS" Tag="120" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="DefFmtCombo" Grid.Column="2" Header="Default Format" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="MP4" Tag="Mp4" />
+                            <ComboBoxItem Content="MKV" Tag="Mkv" />
+                            <ComboBoxItem Content="MOV" Tag="Mov" />
+                            <ComboBoxItem Content="AVI" Tag="Avi" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="DefQualityCombo" Grid.Column="3" Header="Default Quality" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Low" Tag="Low" />
+                            <ComboBoxItem Content="Medium" Tag="Medium" />
+                            <ComboBoxItem Content="High" Tag="High" />
+                            <ComboBoxItem Content="Ultra" Tag="Ultra" />
+                            <ComboBoxItem Content="Custom" Tag="Custom" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid ColumnSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="OutputDirBox" Grid.Column="0" Header="Output Directory" />
+                        <Button Grid.Column="1" Content="Browse..." Click="BrowseOutputDir_Click" VerticalAlignment="Bottom" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="FileNameTemplateBox" Grid.Column="0" Header="Automatic File Naming Template" TextChanged="FileNameTemplateBox_TextChanged" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Spacing="4">
+                            <TextBlock Text="Live Filename Preview" FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                            <TextBlock x:Name="TemplatePreviewText" FontFamily="Consolas" Foreground="#60A5FA" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Audio Defaults -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Audio Defaults" Style="{StaticResource SparkSectionTitleStyle}" />
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="180" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="DefMicCombo" Grid.Column="0" Header="Default Microphone" HorizontalAlignment="Stretch" />
+                        <ComboBox x:Name="DefSysAudioCombo" Grid.Column="1" Header="Default System Audio Device" HorizontalAlignment="Stretch" />
+                        <ComboBox x:Name="DefAudioQualityCombo" Grid.Column="2" Header="Audio Quality" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="128 kbps" Tag="128" />
+                            <ComboBoxItem Content="192 kbps" Tag="192" />
+                            <ComboBoxItem Content="256 kbps" Tag="256" />
+                            <ComboBoxItem Content="320 kbps" Tag="320" />
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Appearance" Style="{StaticResource SparkSectionTitleStyle}" />
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="260" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox x:Name="ThemeCombo" Grid.Column="0" Header="Application Theme" HorizontalAlignment="Stretch">
+                            <ComboBoxItem Content="Dark Mode (Default)" Tag="Dark" />
+                            <ComboBoxItem Content="Light Mode" Tag="Light" />
+                            <ComboBoxItem Content="System Theme" Tag="System" />
+                        </ComboBox>
+
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <TextBlock Text="Accent Color" FontSize="13" />
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Width="32" Height="32" CornerRadius="16" Padding="0" Background="#2563EB" Tag="#2563EB" Click="AccentSwatch_Click" ToolTipService.ToolTip="Electric Blue" />
+                                <Button Width="32" Height="32" CornerRadius="16" Padding="0" Background="#7C3AED" Tag="#7C3AED" Click="AccentSwatch_Click" ToolTipService.ToolTip="Spark Violet" />
+                                <Button Width="32" Height="32" CornerRadius="16" Padding="0" Background="#06B6D4" Tag="#06B6D4" Click="AccentSwatch_Click" ToolTipService.ToolTip="Cyan" />
+                                <Button Width="32" Height="32" CornerRadius="16" Padding="0" Background="#10B981" Tag="#10B981" Click="AccentSwatch_Click" ToolTipService.ToolTip="Emerald" />
+                                <Button Width="32" Height="32" CornerRadius="16" Padding="0" Background="#F43F5E" Tag="#F43F5E" Click="AccentSwatch_Click" ToolTipService.ToolTip="Crimson" />
+                                <TextBlock x:Name="AccentHexText" Text="#2563EB" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{ThemeResource SparkMutedTextBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Global Shortcuts -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <TextBlock Text="Global Keyboard Shortcuts" Style="{StaticResource SparkSectionTitleStyle}" />
+                        <Button Content="Reset to Defaults (F9 / F10 / F11)" HorizontalAlignment="Right" Click="ResetHotkeys_Click" />
+                    </Grid>
+                    <TextBlock Text="Click inside a shortcut box and press any key (with optional Ctrl/Alt/Shift) to rebind." FontSize="12" Foreground="{ThemeResource SparkMutedTextBrush}" />
+
+                    <Grid ColumnSpacing="14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox x:Name="HotkeyStartStopBox" Grid.Column="0" Header="Start / Stop Recording" IsReadOnly="True" KeyDown="HotkeyBox_KeyDown" Tag="StartStop" />
+                        <TextBox x:Name="HotkeyPauseBox" Grid.Column="1" Header="Pause / Resume Recording" IsReadOnly="True" KeyDown="HotkeyBox_KeyDown" Tag="PauseResume" />
+                        <TextBox x:Name="HotkeyShotBox" Grid.Column="2" Header="Take Screenshot" IsReadOnly="True" KeyDown="HotkeyBox_KeyDown" Tag="Screenshot" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Software Updates Feed -->
+            <Border Style="{StaticResource SparkCardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Software Updates" Style="{StaticResource SparkSectionTitleStyle}" />
+                    <TextBox x:Name="UpdateUrlBox" Header="Update Feed URL (GitHub Releases API or latest.json / local manifest)" PlaceholderText="https://api.github.com/repos/owner/repo/releases/latest" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
