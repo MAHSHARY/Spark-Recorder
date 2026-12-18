@@ -28,7 +28,7 @@
                     <Image Source="ms-appx:///Assets/Square44x44Logo.png" Width="26" Height="26" />
                     <TextBlock Text="Spark Recorder" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource SparkPrimaryTextBrush}" VerticalAlignment="Center" />
                     <Border Background="#FF16203B" BorderBrush="#FF293B6A" BorderThickness="1" CornerRadius="6" Padding="7,2" VerticalAlignment="Center">
-                        <TextBlock Text="v1.5.0" FontSize="10" FontWeight="SemiBold" Foreground="#FF60A5FA" />
+                        <TextBlock Text="v1.5.1" FontSize="10" FontWeight="SemiBold" Foreground="#FF60A5FA" />
                     </Border>
                 </StackPanel>
 

@@ -25,7 +25,7 @@ public sealed class UpdateService : IUpdateService
         if (!ReferenceEquals(_downloadHttp, _http))
             ConfigureHeaders(_downloadHttp);
 
-        var ver = typeof(UpdateService).Assembly.GetName().Version ?? new Version(1, 5, 0);
+        var ver = typeof(UpdateService).Assembly.GetName().Version ?? new Version(1, 5, 1);
         CurrentVersion = $"{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}";
         IsPortableInstall = File.Exists(Path.Combine(AppContext.BaseDirectory, "portable.marker"));
     }
@@ -33,7 +33,7 @@ public sealed class UpdateService : IUpdateService
     private static void ConfigureHeaders(HttpClient client)
     {
         if (!client.DefaultRequestHeaders.UserAgent.Any())
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("SparkRecorder/1.5.0");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("SparkRecorder/1.5.1");
         if (!client.DefaultRequestHeaders.Accept.Any())
             client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
     }

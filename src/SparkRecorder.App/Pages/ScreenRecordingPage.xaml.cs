@@ -29,6 +29,17 @@ public sealed partial class ScreenRecordingPage : Page
     {
         InitializeComponent();
         NavigationCacheMode = NavigationCacheMode.Enabled;
+
+        RegionXBox.Value = 100;
+        RegionYBox.Value = 100;
+        RegionWBox.Minimum = 64;
+        RegionWBox.Value = 1280;
+        RegionHBox.Minimum = 64;
+        RegionHBox.Value = 720;
+        RegionXBox.ValueChanged += RegionBox_Changed;
+        RegionYBox.ValueChanged += RegionBox_Changed;
+        RegionWBox.ValueChanged += RegionBox_Changed;
+        RegionHBox.ValueChanged += RegionBox_Changed;
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
@@ -329,11 +340,11 @@ public sealed partial class ScreenRecordingPage : Page
     private void RegionBox_Changed(NumberBox sender, NumberBoxValueChangedEventArgs args)
     {
         if (_loading) return;
-        var rect = new CaptureRect(
-            (int)RegionXBox.Value,
-            (int)RegionYBox.Value,
-            (int)Math.Max(64, RegionWBox.Value),
-            (int)Math.Max(64, RegionHBox.Value)).EnsureEvenDimensions();
+        var x = double.IsNaN(RegionXBox.Value) ? 0 : (int)RegionXBox.Value;
+        var y = double.IsNaN(RegionYBox.Value) ? 0 : (int)RegionYBox.Value;
+        var w = double.IsNaN(RegionWBox.Value) ? 1280 : (int)Math.Max(64, RegionWBox.Value);
+        var h = double.IsNaN(RegionHBox.Value) ? 720 : (int)Math.Max(64, RegionHBox.Value);
+        var rect = new CaptureRect(x, y, w, h).EnsureEvenDimensions();
         SparkAppHost.Instance.ActiveConfig.CustomRegion = rect;
         RegionSummaryText.Text = $"Region: {rect}";
     }

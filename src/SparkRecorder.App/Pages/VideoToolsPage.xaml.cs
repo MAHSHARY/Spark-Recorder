@@ -18,6 +18,15 @@ public sealed partial class VideoToolsPage : Page
         InitializeComponent();
         NavigationCacheMode = Microsoft.UI.Xaml.Navigation.NavigationCacheMode.Enabled;
         MergeFilesList.ItemsSource = _mergeFiles;
+
+        CropXBox.Minimum = 0;
+        CropXBox.Value = 0;
+        CropYBox.Minimum = 0;
+        CropYBox.Value = 0;
+        CropWBox.Minimum = 64;
+        CropWBox.Value = 1280;
+        CropHBox.Minimum = 64;
+        CropHBox.Value = 720;
     }
 
     private async Task<string?> PickVideoAsync()

@@ -50,10 +50,10 @@
                             <Button Grid.Column="1" Content="Browse..." Click="BrowseCrop_Click" VerticalAlignment="Bottom" />
                         </Grid>
                         <StackPanel Orientation="Horizontal" Spacing="12">
-                            <NumberBox x:Name="CropXBox" Header="X Offset" Value="0" Minimum="0" Width="120" />
-                            <NumberBox x:Name="CropYBox" Header="Y Offset" Value="0" Minimum="0" Width="120" />
-                            <NumberBox x:Name="CropWBox" Header="Width" Value="1280" Minimum="64" Width="130" />
-                            <NumberBox x:Name="CropHBox" Header="Height" Value="720" Minimum="64" Width="130" />
+                            <NumberBox x:Name="CropXBox" Header="X Offset" Width="120" />
+                            <NumberBox x:Name="CropYBox" Header="Y Offset" Width="120" />
+                            <NumberBox x:Name="CropWBox" Header="Width" Width="130" />
+                            <NumberBox x:Name="CropHBox" Header="Height" Width="130" />
                         </StackPanel>
                         <Button Content="Crop Video" Click="RunCrop_Click" Style="{StaticResource SparkPrimaryButtonStyle}" />
                     </StackPanel>

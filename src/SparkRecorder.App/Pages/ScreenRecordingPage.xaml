@@ -349,12 +349,12 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Custom Region Coordinates -->
+                    <!-- Custom Region Coordinates (values initialized in code-behind to avoid WinUI 3 NumberBox XamlParseException) -->
                     <StackPanel x:Name="CustomRegionPanel" Orientation="Horizontal" Spacing="10" Visibility="Collapsed">
-                        <NumberBox x:Name="RegionXBox" Header="X" Value="100" Width="110" ValueChanged="RegionBox_Changed" />
-                        <NumberBox x:Name="RegionYBox" Header="Y" Value="100" Width="110" ValueChanged="RegionBox_Changed" />
-                        <NumberBox x:Name="RegionWBox" Header="Width" Value="1280" Minimum="64" Width="120" ValueChanged="RegionBox_Changed" />
-                        <NumberBox x:Name="RegionHBox" Header="Height" Value="720" Minimum="64" Width="120" ValueChanged="RegionBox_Changed" />
+                        <NumberBox x:Name="RegionXBox" Header="X" Width="110" />
+                        <NumberBox x:Name="RegionYBox" Header="Y" Width="110" />
+                        <NumberBox x:Name="RegionWBox" Header="Width" Width="120" />
+                        <NumberBox x:Name="RegionHBox" Header="Height" Width="120" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="24">
